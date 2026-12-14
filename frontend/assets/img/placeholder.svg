@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="TripWeaver India placeholder landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dcebe7"/>
+      <stop offset="1" stop-color="#f6efe4"/>
+    </linearGradient>
+    <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4e8078"/>
+      <stop offset="1" stop-color="#285a55"/>
+    </linearGradient>
+    <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#295e58"/>
+      <stop offset="1" stop-color="#123e3b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <circle cx="900" cy="180" r="74" fill="#f2b56b" opacity=".92"/>
+  <path d="M0 520 L190 320 L340 470 L500 250 L700 520 Z" fill="url(#h1)" opacity=".55"/>
+  <path d="M300 560 L520 360 L700 530 L930 300 L1200 560 Z" fill="url(#h1)" opacity=".78"/>
+  <path d="M0 620 L240 470 L430 620 L680 440 L940 620 L1200 500 L1200 800 L0 800 Z" fill="url(#h2)"/>
+  <path d="M0 700 Q300 640 600 710 T1200 690 L1200 800 L0 800 Z" fill="#0b2b2b" opacity=".92"/>
+  <g fill="#f6efe4" opacity=".8">
+    <path d="M190 700 l8 -28 l8 28 z"/>
+    <path d="M210 700 l10 -38 l10 38 z"/>
+    <path d="M1000 690 l7 -24 l7 24 z"/>
+  </g>
+</svg>
