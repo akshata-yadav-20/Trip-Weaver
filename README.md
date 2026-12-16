@@ -1,8 +1,8 @@
-# TRIP WEAVER
+# TripWeaver
 
 **Your India trip, planned in minutes.**
 
-TRIP WEAVER is a free AI-powered travel planner for destinations across India. A traveller describes a trip, the server asks an AI provider for a structured itinerary, and the result is shown as a day-by-day plan with activities and practical notes. Signed-in travellers can save plans to MySQL and create a public, read-only share link.
+TripWeaver is a free AI-powered travel planner for destinations across India. A traveller describes a trip, the server asks an AI provider for a structured itinerary, and the result is shown as a day-by-day plan with activities and practical notes. Signed-in travellers can save plans to MySQL and create a public, read-only share link.
 
 ## What is included
 
@@ -95,7 +95,7 @@ Set `COOKIE_SECURE=true` and `NODE_ENV=production` behind HTTPS. If you deploy b
 ```dotenv
 MYSQL_HOST=127.0.0.1
 MYSQL_PORT=3306
-MYSQL_USER=yatraplan
+MYSQL_USER=tripweaver
 MYSQL_PASSWORD=your-strong-password
 MYSQL_DATABASE=yatraplan_app
 MYSQL_CONNECTION_LIMIT=10
@@ -108,14 +108,14 @@ A local setup might look like this in the MySQL client:
 CREATE DATABASE IF NOT EXISTS yatraplan_app
   CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
-CREATE USER IF NOT EXISTS 'yatraplan'@'localhost'
+CREATE USER IF NOT EXISTS 'tripweaver'@'localhost'
   IDENTIFIED BY 'your-strong-password';
 
-GRANT ALL PRIVILEGES ON yatraplan_app.* TO 'yatraplan'@'localhost';
+GRANT ALL PRIVILEGES ON yatraplan_app.* TO 'tripweaver'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-You can also let `npm run db:init` create the database if the configured MySQL user has permission. The init script is idempotent for TRIP WEAVER's own schema. It refuses to run against a database that already contains unrelated tables, so it will not overwrite another project's data.
+You can also let `npm run db:init` create the database if the configured MySQL user has permission. The init script is idempotent for TripWeaver's own schema. It refuses to run against a database that already contains unrelated tables, so it will not overwrite another project's data.
 
 ### Firebase web configuration (public)
 
@@ -321,7 +321,7 @@ Start MySQL, confirm the host/port in `.env`, and check that the user can connec
 **`ER_ACCESS_DENIED_ERROR`**
 Check `MYSQL_USER`, `MYSQL_PASSWORD` and the user's host grant.
 
-**`db:init` says the database contains tables not created by TRIP WEAVER**
+**`db:init` says the database contains tables not created by TripWeaver**
 The configured database already belongs to another project. Set `MYSQL_DATABASE` to a new, empty database name. Nothing is dropped automatically.
 
 **Firebase sign-in fails with `auth/unauthorized-domain`**

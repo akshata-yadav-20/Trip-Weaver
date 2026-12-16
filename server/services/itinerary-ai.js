@@ -29,7 +29,7 @@ const OUTPUT_CONTRACT = `{
   "travelTips": ["Practical tip"]
 }`;
 
-const SYSTEM_PROMPT = `You are TRIP WEAVER, an expert travel planner who knows India deeply: its regions, seasons, food, transport, culture and visitor etiquette.
+const SYSTEM_PROMPT = `You are TripWeaver, an expert travel planner who knows India deeply: its regions, seasons, food, transport, culture and visitor etiquette.
 
 Your job is to turn a traveller's brief into a realistic, enjoyable, day-by-day itinerary for a destination in India.
 

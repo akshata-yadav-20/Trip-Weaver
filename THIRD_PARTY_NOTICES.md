@@ -11,4 +11,4 @@
 
 The source data was filtered to places in India, deduplicated, grouped by Indian state or union territory, and converted into an ES module of place-name suggestions. That derived database file is made available under the same ODbL 1.0 terms and requires attribution.
 
-The TRIP WEAVER application code outside that data file is independent of the database.
+The TripWeaver application code outside that data file is independent of the database.

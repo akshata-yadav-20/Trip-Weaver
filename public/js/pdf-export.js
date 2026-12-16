@@ -193,7 +193,7 @@ class PdfWriter {
   }
 
   drawPageHeader(commands) {
-    commands.push(textCommand('TRIP WEAVER', MARGIN, 812, 10, FONTS.bold, COLORS.forest));
+    commands.push(textCommand('TripWeaver', MARGIN, 812, 10, FONTS.bold, COLORS.forest));
     const label = 'INDIA ITINERARY';
     commands.push(
       textCommand(
@@ -247,7 +247,7 @@ class PdfWriter {
     this.pages.forEach((commands, index) => {
       commands.push(lineCommand(MARGIN, 48, PAGE_WIDTH - MARGIN, 48, COLORS.line, 0.5));
       commands.push(
-        textCommand('TRIP WEAVER - AI-generated itinerary', MARGIN, 33, 6.8, FONTS.regular, COLORS.muted)
+        textCommand('TripWeaver - AI-generated itinerary', MARGIN, 33, 6.8, FONTS.regular, COLORS.muted)
       );
       const pageLabel = `Page ${index + 1} of ${total}`;
       commands.push(
@@ -273,7 +273,7 @@ class PdfWriter {
     });
   }
 
-  toBlob(title = 'TRIP WEAVER itinerary') {
+  toBlob(title = 'TripWeaver itinerary') {
     const objects = [];
     objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
     objects[3] =
@@ -302,9 +302,9 @@ class PdfWriter {
     const infoObject = nextObject;
     const safeTitle = escapePdfText(cleanText(title).replace(/\n/g, ' ').slice(0, 160));
     objects[infoObject] =
-      `<< /Title (${safeTitle}) /Author (TRIP WEAVER) /Creator (TRIP WEAVER) /Producer (TRIP WEAVER) >>`;
+      `<< /Title (${safeTitle}) /Author (TripWeaver) /Creator (TripWeaver) /Producer (TripWeaver) >>`;
 
-    let pdf = '%PDF-1.4\n%TRIP WEAVER\n';
+    let pdf = '%PDF-1.4\n%TripWeaver\n';
     const offsets = [0];
     for (let index = 1; index <= infoObject; index += 1) {
       offsets[index] = pdf.length;
@@ -495,7 +495,7 @@ function safeFileName(title) {
     .trim()
     .replace(/\s+/g, '-')
     .slice(0, 80);
-  return `${base || 'TRIP WEAVER-itinerary'}.pdf`;
+  return `${base || 'TripWeaver-itinerary'}.pdf`;
 }
 
 export function downloadItineraryPdf(itinerary) {

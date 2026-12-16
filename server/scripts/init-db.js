@@ -33,7 +33,7 @@ async function initDatabase() {
       const names = existingTables.map((row) => row.TABLE_NAME);
       if (!names.includes('app_meta')) {
         throw new Error(
-          `The database "${database}" already contains tables that were not created by TRIP WEAVER. ` +
+          `The database "${database}" already contains tables that were not created by TripWeaver. ` +
             'Choose an empty database or set MYSQL_DATABASE to a different name.'
         );
       }
@@ -44,7 +44,7 @@ async function initDatabase() {
       if (versionRows.length && versionRows[0].meta_value !== '1') {
         throw new Error(
           `The database "${database}" uses schema version ${versionRows[0].meta_value}, ` +
-            'which this version of TRIP WEAVER does not support.'
+            'which this version of TripWeaver does not support.'
         );
       }
     }

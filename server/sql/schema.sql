@@ -1,4 +1,4 @@
--- TRIP WEAVER schema for MySQL 8+
+-- TripWeaver schema for MySQL 8+
 -- Run with: npm run db:init
 
 CREATE TABLE IF NOT EXISTS app_meta (

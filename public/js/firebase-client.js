@@ -116,7 +116,7 @@ export function friendlyPasswordResetError(error) {
   const messages = {
     'auth/invalid-email': 'Enter a valid email address.',
     'auth/missing-email': 'Enter your email address first.',
-    'auth/user-not-found': 'No TRIP WEAVER account was found with that email.',
+    'auth/user-not-found': 'No TripWeaver account was found with that email.',
     'auth/too-many-requests': 'Too many reset attempts. Please wait a little and try again.',
     'auth/network-request-failed': 'Could not reach the sign-in service. Check your connection.',
     'auth/unauthorized-domain': 'This domain is not authorised for sign-in.',

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TRIP WEAVER">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TripWeaver">
   <rect width="64" height="64" rx="16" fill="#1f5c47"/>
   <path d="M15 45c8-14 13 2 19-12s9-14 15-17" fill="none" stroke="#f2a93b" stroke-width="5" stroke-linecap="round"/>
   <circle cx="15" cy="45" r="5" fill="#fbf7ee"/>

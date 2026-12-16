@@ -81,7 +81,7 @@ export function wireGoogleButton({ button, alert, next }) {
       window.location.assign(next);
     } catch (error) {
       const message = error?.status
-        ? `${friendlyAuthError(error)} You signed in with Google, but TRIP WEAVER could not start your app session. Please try again.`
+        ? `${friendlyAuthError(error)} You signed in with Google, but TripWeaver could not start your app session. Please try again.`
         : friendlyAuthError(error);
       revealAuthAlert(alert, message);
     } finally {

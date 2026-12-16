@@ -24,7 +24,7 @@ async function main() {
     server.once('listening', resolve);
     server.once('error', reject);
   });
-  console.log(`[server] TRIP WEAVER listening on ${config.appOrigin} (${config.nodeEnv})`);
+  console.log(`[server] TripWeaver listening on ${config.appOrigin} (${config.nodeEnv})`);
 
   let shuttingDown = false;
   async function shutdown(signal) {

@@ -30,7 +30,7 @@ export async function init() {
     const payload = await apiFetch(`/api/shared/${publicId}`);
     const trip = payload.trip;
     currentTrip = trip;
-    document.title = `${trip.title} · Shared via TRIP WEAVER`;
+    document.title = `${trip.title} · Shared via TripWeaver`;
     renderInto(output, trip.itinerary, { primaryHeading: true });
     loading.hidden = true;
     errorState.hidden = true;
