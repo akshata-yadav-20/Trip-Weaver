@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Stays - TRIP WEAVER</title>
+  <meta name="description" content="Search your stay details once, then continue to Booking.com, MakeMyTrip or Goibibo to compare and book hotels.">
+  <meta name="theme-color" content="#1f5c47">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="find-stays">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TRIP WEAVER home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand-name">TRIP <span>WEAVER</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span class="sr-only">Open navigation</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary" data-nav>
+        <a class="nav-link" href="/" data-nav-match="/">Home</a>
+        <a class="nav-link" href="/about" data-nav-match="/about">About</a>
+        <a class="nav-link" href="/generator" data-nav-match="/generator">Plan a trip</a>
+        <a class="nav-link" href="/trips" data-nav-match="/trips">My trips</a>
+        <div class="nav-auth" data-nav-auth>
+          <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <section class="app-hero">
+      <div class="container app-hero-inner">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Stay finder</p>
+          <h1>Find your stay</h1>
+          <p class="app-hero-lead">Search here, book on your preferred platform.</p>
+        </div>
+        <div class="app-hero-stamp" aria-hidden="true">
+          <span class="app-hero-stamp-top">One search</span>
+          <strong>3 doors</strong>
+          <span class="app-hero-stamp-bottom">no booking here</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section stays-section">
+      <div class="container stays-layout">
+        <form class="panel stays-form" id="stays-form" method="post" novalidate>
+          <div class="panel-heading">
+            <div>
+              <p class="mini-label">Your stay brief</p>
+              <h2>Where and when?</h2>
+            </div>
+          </div>
+
+          <div class="form-alert" data-form-alert role="alert" hidden></div>
+
+          <div class="form-grid">
+            <div class="field field-full">
+              <label for="stays-city">City</label>
+              <input id="stays-city" name="city" type="text" placeholder="e.g. Udaipur" autocomplete="address-level2" maxlength="120" required>
+              <p class="field-hint">Enter the city or town where you want to stay.</p>
+              <p class="field-error" data-error-for="city"></p>
+            </div>
+
+            <div class="field">
+              <label for="stays-checkin">Check-in</label>
+              <input id="stays-checkin" name="checkIn" type="date" required>
+              <p class="field-error" data-error-for="checkIn"></p>
+            </div>
+
+            <div class="field">
+              <label for="stays-checkout">Check-out</label>
+              <input id="stays-checkout" name="checkOut" type="date" required>
+              <p class="field-error" data-error-for="checkOut"></p>
+            </div>
+
+            <div class="field">
+              <label for="stays-adults">Adults</label>
+              <input id="stays-adults" name="adults" type="number" min="1" step="1" value="2" inputmode="numeric" required>
+              <p class="field-error" data-error-for="adults"></p>
+            </div>
+
+            <div class="field">
+              <label for="stays-rooms">Rooms</label>
+              <input id="stays-rooms" name="rooms" type="number" min="1" step="1" value="1" inputmode="numeric" required>
+              <p class="field-error" data-error-for="rooms"></p>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block stays-submit" id="stays-submit" type="submit">
+            <span>Show stay platforms</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="form-note">TRIP WEAVER does not book stays or take payments. You will finish the search and booking on the platform you choose.</p>
+        </form>
+
+        <aside class="stays-aside" aria-label="How Find Stays works">
+          <div class="aside-card aside-card-sun">
+            <p class="mini-label">How it works</p>
+            <h2>One brief, three doors.</h2>
+            <ul class="simple-list">
+              <li>Enter the city, dates and room details once.</li>
+              <li>Choose the platform you prefer.</li>
+              <li>Compare and book on their official site.</li>
+            </ul>
+          </div>
+          <div class="aside-card aside-card-green">
+            <span class="aside-icon" aria-hidden="true">✦</span>
+            <h2>No prices, no pressure.</h2>
+            <p>We do not invent hotels, ratings or prices. The platforms show you what is actually available.</p>
+          </div>
+          <div class="aside-quote">
+            <p>“A good stay is close to the day you want to have.”</p>
+            <span>TRIP WEAVER principle</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section stays-results-section" id="stays-results" aria-labelledby="stays-results-title" hidden>
+      <div class="container">
+        <div class="stays-result-head">
+          <div>
+            <p class="eyebrow">Your options</p>
+            <h2 id="stays-results-title">Choose where to look</h2>
+          </div>
+          <span class="pill pill-soft">3 platforms</span>
+        </div>
+        <p class="stays-summary" id="stays-summary" aria-live="polite"></p>
+        <div class="stay-platform-grid" id="stay-platform-grid"></div>
+        <p class="stays-disclaimer">Platform links open in a new tab. TRIP WEAVER is not affiliated with the availability, pricing or booking terms shown on those sites.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="TRIP WEAVER home">
+          <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+          <span class="brand-name">TRIP <span>WEAVER</span></span>
+        </a>
+        <p>Your India trip, planned in minutes. Thoughtful AI itineraries for real journeys.</p>
+      </div>
+      <div class="footer-col">
+        <h2>Explore</h2>
+        <a href="/">Home</a>
+        <a href="/about">About &amp; FAQ</a>
+        <a href="/generator">Itinerary generator</a>
+      </div>
+      <div class="footer-col">
+        <h2>Your account</h2>
+        <a href="/login">Log in</a>
+        <a href="/register">Create an account</a>
+        <a href="/trips">My trips</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-year></span> TRIP WEAVER. Made for journeys across India.</p>
+      <p>AI suggestions can be imperfect. Check timings, availability and local advice before you go.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

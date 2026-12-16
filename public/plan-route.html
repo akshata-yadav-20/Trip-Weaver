@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan Your Route - TRIP WEAVER</title>
+  <meta name="description" content="Compare sample ways to travel between three Indian city pairs, with route options, changes, waiting time and booking links.">
+  <meta name="theme-color" content="#1f5c47">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="plan-route">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TRIP WEAVER home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand-name">TRIP <span>WEAVER</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span class="sr-only">Open navigation</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary" data-nav>
+        <a class="nav-link" href="/" data-nav-match="/">Home</a>
+        <a class="nav-link" href="/about" data-nav-match="/about">About</a>
+        <a class="nav-link" href="/generator" data-nav-match="/generator">Plan a trip</a>
+        <a class="nav-link" href="/trips" data-nav-match="/trips">My trips</a>
+        <div class="nav-auth" data-nav-auth>
+          <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <section class="app-hero">
+      <div class="container app-hero-inner">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Route planner</p>
+          <h1>Plan your route</h1>
+          <p class="app-hero-lead">Compare the ways to get there, then book each leg where it happens.</p>
+          <p class="sample-data-line"><span class="pill pill-sun">Sample data</span> Times, fares and providers are illustrative, not live.</p>
+        </div>
+        <div class="app-hero-stamp" aria-hidden="true">
+          <span class="app-hero-stamp-top">3 city pairs</span>
+          <strong>one route</strong>
+          <span class="app-hero-stamp-bottom">sample data</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section route-search-section">
+      <div class="container route-search-layout">
+        <form class="panel route-search-form" id="route-form" method="post" novalidate>
+          <div class="panel-heading">
+            <div>
+              <p class="mini-label">Where are you going?</p>
+              <h2>Start with the journey.</h2>
+            </div>
+          </div>
+
+          <div class="form-alert" data-form-alert role="alert" hidden></div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="route-from">From</label>
+              <select id="route-from" name="from" required>
+                <option value="">Choose a city</option>
+              </select>
+              <p class="field-error" data-error-for="from"></p>
+            </div>
+
+            <div class="field">
+              <label for="route-to">To</label>
+              <select id="route-to" name="to" required disabled>
+                <option value="">Choose a city</option>
+              </select>
+              <p class="field-error" data-error-for="to"></p>
+            </div>
+
+            <div class="field">
+              <label for="route-date">Travel date</label>
+              <input id="route-date" name="date" type="date" required>
+              <p class="field-error" data-error-for="date"></p>
+            </div>
+
+            <div class="field">
+              <label for="route-travellers">Travellers</label>
+              <input id="route-travellers" name="travellers" type="number" min="1" step="1" value="2" inputmode="numeric" required>
+              <p class="field-error" data-error-for="travellers"></p>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-block route-search-submit" id="route-submit" type="submit">
+            <span>Show sample routes</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="form-note">City choices are limited to the three sample pairs. No booking or payment happens on TRIP WEAVER.</p>
+        </form>
+
+        <aside class="route-aside" aria-label="About Plan Your Route">
+          <div class="aside-card aside-card-sun">
+            <p class="mini-label">How it works</p>
+            <h2>One journey, a few ways.</h2>
+            <ul class="simple-list">
+              <li>Choose one of the sample city pairs.</li>
+              <li>Compare time, fare and changes.</li>
+              <li>Open a leg’s official platform to book it.</li>
+            </ul>
+          </div>
+          <div class="aside-card aside-card-green">
+            <span class="aside-icon" aria-hidden="true">✦</span>
+            <h2>No maps, no make-believe.</h2>
+            <p>A simple stops line shows the shape of the route. Times and fares stay clearly marked as sample data.</p>
+          </div>
+          <div class="aside-quote">
+            <p>“The best route is the one that fits the day you want to have.”</p>
+            <span>TRIP WEAVER principle</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section route-results-section" id="route-results" aria-labelledby="route-results-title" hidden>
+      <div class="container">
+        <div class="route-results-head">
+          <div>
+            <p class="eyebrow">Sample routes</p>
+            <h2 id="route-results-title">Ways to get there</h2>
+          </div>
+          <span class="pill pill-sun">Sample data</span>
+        </div>
+        <p class="route-summary" id="route-summary" aria-live="polite"></p>
+
+        <div class="route-results-layout">
+          <div class="route-options" id="route-options" role="group" aria-label="Route options"></div>
+          <section class="route-detail" id="route-detail" aria-live="polite" aria-labelledby="route-detail-title">
+            <h2 class="sr-only" id="route-detail-title">Route details</h2>
+          </section>
+        </div>
+
+        <p class="route-disclaimer">Sample data only. Times, fares and providers are not live. Book links open official platform main pages in a new tab; verify every detail before travelling.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="TRIP WEAVER home">
+          <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+          <span class="brand-name">TRIP <span>WEAVER</span></span>
+        </a>
+        <p>Your India trip, planned in minutes. Thoughtful AI itineraries for real journeys.</p>
+      </div>
+      <div class="footer-col">
+        <h2>Explore</h2>
+        <a href="/">Home</a>
+        <a href="/about">About &amp; FAQ</a>
+        <a href="/generator">Itinerary generator</a>
+      </div>
+      <div class="footer-col">
+        <h2>Your account</h2>
+        <a href="/login">Log in</a>
+        <a href="/register">Create an account</a>
+        <a href="/trips">My trips</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-year></span> TRIP WEAVER. Made for journeys across India.</p>
+      <p>AI suggestions can be imperfect. Check timings, availability and local advice before you go.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

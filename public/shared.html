@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared itinerary — TRIP WEAVER</title>
+  <meta name="description" content="A shared, read-only TRIP WEAVER itinerary for a trip across India.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1f5c47">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="shared">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TRIP WEAVER home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand-name">TRIP <span>WEAVER</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span class="sr-only">Open navigation</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary" data-nav>
+        <a class="nav-link" href="/" data-nav-match="/">Home</a>
+        <a class="nav-link" href="/about" data-nav-match="/about">About</a>
+        <a class="nav-link" href="/generator" data-nav-match="/generator">Plan a trip</a>
+        <a class="nav-link" href="/trips" data-nav-match="/trips">My trips</a>
+        <div class="nav-auth" data-nav-auth>
+          <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shared-main">
+    <div class="container shared-container">
+      <div class="shared-loading" id="shared-loading" role="status" aria-live="polite">
+        <span class="spinner spinner-lg" aria-hidden="true"></span>
+        <p>Opening the shared itinerary…</p>
+      </div>
+
+      <section class="shared-error" id="shared-error" aria-labelledby="shared-error-title" hidden>
+        <span class="shared-error-mark" aria-hidden="true">?</span>
+        <p class="eyebrow">Link not found</p>
+        <h1 id="shared-error-title">This itinerary is not available.</h1>
+        <p>It may have been made private or deleted, or the link might be incomplete. Ask the person who shared it for a fresh link.</p>
+        <div class="shared-error-actions">
+          <a class="btn btn-primary" href="/generator">Plan your own trip</a>
+          <a class="btn btn-ghost" href="/">Go home</a>
+        </div>
+      </section>
+
+      <div id="shared-content" hidden>
+        <div class="shared-banner">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Shared itinerary · read only</p>
+          <div class="shared-banner-actions">
+            <button class="btn btn-primary btn-sm" id="shared-download" type="button">Download PDF</button>
+            <button class="btn btn-ghost btn-sm" id="shared-print" type="button">Print</button>
+          </div>
+        </div>
+        <div id="shared-itinerary" class="itinerary-output"></div>
+        <div class="shared-cta">
+          <div>
+            <p class="mini-label">Want your own?</p>
+            <h2>Make one for your next trip.</h2>
+            <p>Start with a destination, a few days and the kind of traveller you are.</p>
+          </div>
+          <a class="btn btn-primary btn-lg" href="/generator">Plan a trip <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="TRIP WEAVER home">
+          <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+          <span class="brand-name">TRIP <span>WEAVER</span></span>
+        </a>
+        <p>Your India trip, planned in minutes. Thoughtful AI itineraries for real journeys.</p>
+      </div>
+      <div class="footer-col">
+        <h2>Explore</h2>
+        <a href="/">Home</a>
+        <a href="/about">About &amp; FAQ</a>
+        <a href="/generator">Itinerary generator</a>
+      </div>
+      <div class="footer-col">
+        <h2>Your account</h2>
+        <a href="/login">Log in</a>
+        <a href="/register">Create an account</a>
+        <a href="/trips">My trips</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-year></span> TRIP WEAVER. Made for journeys across India.</p>
+      <p>AI suggestions can be imperfect. Check timings, availability and local advice before you go.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

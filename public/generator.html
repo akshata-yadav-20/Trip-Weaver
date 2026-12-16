@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Itinerary Generator — TRIP WEAVER</title>
+  <meta name="description" content="Create a free AI-powered day-by-day itinerary for any destination in India. Choose your days, pace and interests.">
+  <meta name="theme-color" content="#1f5c47">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="generator">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TRIP WEAVER home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand-name">TRIP <span>WEAVER</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span class="sr-only">Open navigation</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary" data-nav>
+        <a class="nav-link" href="/" data-nav-match="/">Home</a>
+        <a class="nav-link" href="/about" data-nav-match="/about">About</a>
+        <a class="nav-link" href="/generator" data-nav-match="/generator">Plan a trip</a>
+        <a class="nav-link" href="/trips" data-nav-match="/trips">My trips</a>
+        <div class="nav-auth" data-nav-auth>
+          <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <section class="app-hero">
+      <div class="container app-hero-inner">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Free AI planner</p>
+          <h1>Where are you headed?</h1>
+          <p class="app-hero-lead">Give us the shape of your trip. We will turn it into days with places to see, things to do and practical notes.</p>
+        </div>
+        <div class="app-hero-stamp" aria-hidden="true">
+          <span class="app-hero-stamp-top">Anywhere</span>
+          <strong>in India</strong>
+          <span class="app-hero-stamp-bottom">1–14 days</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section generator-section">
+      <div class="container generator-layout">
+        <form class="panel generator-form" id="generator-form" method="post" novalidate>
+          <div class="panel-heading">
+            <div>
+              <p class="mini-label">Your trip brief</p>
+              <h2>Tell us a little.</h2>
+            </div>
+          </div>
+
+          <div class="form-alert" data-form-alert role="alert" hidden></div>
+
+          <div class="form-grid">
+            <div class="field field-full">
+              <label for="destination-state">State</label>
+              <select id="destination-state" name="state" required>
+                <option value="">Choose a state</option>
+              </select>
+              <p class="field-error" data-error-for="state"></p>
+            </div>
+
+            <div class="field field-full">
+              <label for="destination">City or destination</label>
+              <input id="destination" name="destination" type="text" list="destination-options" placeholder="Choose a state first" autocomplete="off" maxlength="120" aria-describedby="destination-hint" disabled required>
+              <datalist id="destination-options"></datalist>
+              <p class="field-hint" id="destination-hint">Choose a state first.</p>
+              <p class="field-error" data-error-for="destination"></p>
+              <p class="field-attribution">Place suggestions include data from <a href="https://github.com/dr5hn/countries-states-cities-database" target="_blank" rel="noopener noreferrer">Countries States Cities Database</a> (ODbL).</p>
+            </div>
+
+            <div class="field field-full">
+              <label for="days">How many days?</label>
+              <select id="days" name="days" aria-describedby="days-error">
+                <option value="1">1 day</option>
+                <option value="2">2 days</option>
+                <option value="3">3 days</option>
+                <option value="4" selected>4 days</option>
+                <option value="5">5 days</option>
+                <option value="6">6 days</option>
+                <option value="7">7 days</option>
+                <option value="8">8 days</option>
+                <option value="9">9 days</option>
+                <option value="10">10 days</option>
+                <option value="11">11 days</option>
+                <option value="12">12 days</option>
+                <option value="13">13 days</option>
+                <option value="14">14 days</option>
+              </select>
+              <p class="field-error" id="days-error" data-error-for="days"></p>
+            </div>
+
+            <fieldset class="field field-full">
+              <legend>Travel pace</legend>
+              <div class="choice-grid choice-grid-three">
+                <label class="choice-card">
+                  <input type="radio" name="pace" value="relaxed">
+                  <span><strong>Relaxed</strong><small>Long lunches, fewer stops</small></span>
+                </label>
+                <label class="choice-card">
+                  <input type="radio" name="pace" value="balanced" checked>
+                  <span><strong>Balanced</strong><small>A bit of everything</small></span>
+                </label>
+                <label class="choice-card">
+                  <input type="radio" name="pace" value="packed">
+                  <span><strong>Packed</strong><small>Early starts, more ground</small></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field field-full">
+              <legend>What are you into? <span class="label-optional">(choose up to 10)</span></legend>
+              <div class="chip-choices">
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Culture and heritage"><span>Culture &amp; heritage</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Food and street food"><span>Food</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Nature and landscapes"><span>Nature</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Adventure and trekking"><span>Adventure</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Beaches and coast"><span>Beaches</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Wildlife and national parks"><span>Wildlife</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Temples and spiritual places"><span>Temples &amp; spiritual</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Markets and shopping"><span>Shopping</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Photography"><span>Photography</span></label>
+                <label class="chip-choice"><input type="checkbox" name="interests" value="Slow travel and relaxation"><span>Slow travel</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field field-full">
+              <label for="notes">Anything else? <span class="label-optional">(optional)</span></label>
+              <textarea id="notes" name="notes" rows="3" maxlength="600" placeholder="Travelling with kids, must-see places, dietary needs, mobility considerations..."></textarea>
+              <p class="field-hint">Up to 600 characters. The more context, the better the plan.</p>
+              <p class="field-error" data-error-for="notes"></p>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg btn-generate" id="generate-button" type="submit">
+            <span>Build my itinerary</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="form-note">Free to generate. You will need an account to save it. AI estimates can be wrong; verify before booking.</p>
+        </form>
+
+        <aside class="generator-aside">
+          <div class="aside-card aside-card-sun">
+            <p class="mini-label">A better brief</p>
+            <h2>Small details, better days.</h2>
+            <ul class="simple-list">
+              <li>Say if you want fewer crowds or early starts.</li>
+              <li>Mention kids, elders or mobility needs.</li>
+              <li>Add a food restriction or a festival date.</li>
+            </ul>
+          </div>
+          <div class="aside-card aside-card-green">
+            <span class="aside-icon" aria-hidden="true">✦</span>
+            <h2>One plan, not twenty tabs.</h2>
+            <p>Each itinerary includes a day-by-day route, activity ideas and practical notes for the road.</p>
+          </div>
+          <div class="aside-quote">
+            <p>“The best itinerary is the one you can actually follow.”</p>
+            <span>TRIP WEAVER principle</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container generation-loading" id="generator-loading" role="status" aria-live="polite" hidden>
+      <span class="spinner spinner-lg" aria-hidden="true"></span>
+      <div>
+        <strong>Building your days…</strong>
+        <p>Checking the route, timings and activity ideas.</p>
+      </div>
+    </div>
+
+    <section class="section generator-result" id="result-section" aria-labelledby="result-heading" hidden>
+      <div class="container">
+        <div class="result-toolbar">
+          <div>
+            <p class="eyebrow">Your draft is ready</p>
+            <h2 id="result-heading">A plan you can follow</h2>
+          </div>
+          <div class="result-toolbar-side">
+            <div class="result-actions">
+              <button class="btn btn-primary" id="download-pdf" type="button">Download PDF</button>
+              <button class="btn btn-ghost" id="print-itinerary" type="button">Print</button>
+            </div>
+            <p class="result-auto-note">Downloading or printing saves this trip to My Trips automatically.</p>
+          </div>
+        </div>
+
+        <div id="itinerary-output" class="itinerary-output"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="TRIP WEAVER home">
+          <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+          <span class="brand-name">TRIP <span>WEAVER</span></span>
+        </a>
+        <p>Your India trip, planned in minutes. Thoughtful AI itineraries for real journeys.</p>
+      </div>
+      <div class="footer-col">
+        <h2>Explore</h2>
+        <a href="/">Home</a>
+        <a href="/about">About &amp; FAQ</a>
+        <a href="/generator">Itinerary generator</a>
+      </div>
+      <div class="footer-col">
+        <h2>Your account</h2>
+        <a href="/login">Log in</a>
+        <a href="/register">Create an account</a>
+        <a href="/trips">My trips</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-year></span> TRIP WEAVER. Made for journeys across India.</p>
+      <p>AI suggestions can be imperfect. Check timings, availability and local advice before you go.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

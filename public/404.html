@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found — TRIP WEAVER</title>
+  <meta name="description" content="This page took a wrong turn.">
+  <meta name="theme-color" content="#1f5c47">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="not-found">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TRIP WEAVER home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand-name">TRIP <span>WEAVER</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span class="sr-only">Open navigation</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary" data-nav>
+        <a class="nav-link" href="/" data-nav-match="/">Home</a>
+        <a class="nav-link" href="/about" data-nav-match="/about">About</a>
+        <a class="nav-link" href="/generator" data-nav-match="/generator">Plan a trip</a>
+        <a class="nav-link" href="/trips" data-nav-match="/trips">My trips</a>
+        <div class="nav-auth" data-nav-auth>
+          <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="status-page">
+    <div class="container status-inner">
+      <div class="status-art" aria-hidden="true">
+        <span class="status-number">404</span>
+        <span class="status-route"></span>
+        <span class="status-pin"></span>
+      </div>
+      <p class="eyebrow">Wrong turn</p>
+      <h1>This page is not on the map.</h1>
+      <p>The link may be old, or the page may have moved. Your next trip is still where you left it.</p>
+      <div class="status-actions">
+        <a class="btn btn-primary" href="/">Go home</a>
+        <a class="btn btn-ghost" href="/generator">Plan a trip</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer site-footer-compact">
+    <div class="container footer-bottom">
+      <p>© <span data-year></span> TRIP WEAVER. Made for journeys across India.</p>
+      <p><a href="/about">About &amp; FAQ</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

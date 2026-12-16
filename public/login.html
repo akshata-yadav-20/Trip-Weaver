@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — TRIP WEAVER</title>
+  <meta name="description" content="Log in to TRIP WEAVER to generate, save and share your India travel itineraries.">
+  <meta name="theme-color" content="#1f5c47">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="login">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TRIP WEAVER home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand-name">TRIP <span>WEAVER</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span class="sr-only">Open navigation</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary" data-nav>
+        <a class="nav-link" href="/" data-nav-match="/">Home</a>
+        <a class="nav-link" href="/about" data-nav-match="/about">About</a>
+        <a class="nav-link" href="/generator" data-nav-match="/generator">Plan a trip</a>
+        <a class="nav-link" href="/trips" data-nav-match="/trips">My trips</a>
+        <div class="nav-auth" data-nav-auth>
+          <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="auth-main">
+    <div class="container auth-shell">
+      <aside class="auth-aside" aria-label="About TRIP WEAVER">
+        <div>
+          <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Welcome to TRIP WEAVER</p>
+          <h1>Pick up where your next trip begins.</h1>
+          <p class="auth-aside-lead">Your saved itineraries, ready when you are. Sign in to plan a new journey or return to one already in progress.</p>
+        </div>
+        <ul class="auth-points">
+          <li><span>01</span><div><strong>Plan across India</strong><p>Any destination, one to fourteen days.</p></div></li>
+          <li><span>02</span><div><strong>Keep every version</strong><p>Saved trips live in your account.</p></div></li>
+          <li><span>03</span><div><strong>Share when ready</strong><p>Public links are read-only and reversible.</p></div></li>
+        </ul>
+        <p class="auth-aside-foot">A good plan leaves room for chai.</p>
+      </aside>
+
+      <section class="auth-card" aria-labelledby="auth-title">
+        <div class="auth-card-head">
+          <p class="mini-label">Member access</p>
+          <h2 id="auth-title">Welcome back.</h2>
+          <p>New to TRIP WEAVER? <a href="/register" data-next-link="/register">Create an account</a>.</p>
+        </div>
+
+        <div class="form-alert" data-form-alert role="alert" hidden></div>
+        <noscript><div class="form-alert">Sign-in needs JavaScript. Enable it in your browser to continue.</div></noscript>
+
+        <button class="btn btn-google btn-block" id="google-login" type="button">
+          <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/>
+            <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.3-.4-3.5z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div class="divider"><span>or use email</span></div>
+
+        <form class="auth-form" id="login-form" method="post" novalidate>
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+            <p class="field-error" data-error-for="email"></p>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="login-password">Password</label>
+              <button class="link-button" id="forgot-password" type="button">Forgot password?</button>
+            </div>
+            <div class="password-control">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+              <button class="password-toggle" type="button" data-toggle-password aria-label="Show password">Show</button>
+            </div>
+            <p class="field-error" data-error-for="password"></p>
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" id="login-submit" type="submit">Log in</button>
+        </form>
+
+        <p class="auth-legal">Sign-in is handled securely by Firebase Authentication. TRIP WEAVER never stores your password. <a href="/about#faq">How it works</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

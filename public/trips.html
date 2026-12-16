@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Trips — TRIP WEAVER</title>
+  <meta name="description" content="Your saved TRIP WEAVER itineraries, in one place. Open, share or delete your India travel plans.">
+  <meta name="theme-color" content="#1f5c47">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body data-page="trips">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="TRIP WEAVER home">
+        <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+        <span class="brand-name">TRIP <span>WEAVER</span></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span class="sr-only">Open navigation</span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+      <nav class="site-nav" id="primary-nav" aria-label="Primary" data-nav>
+        <a class="nav-link" href="/" data-nav-match="/">Home</a>
+        <a class="nav-link" href="/about" data-nav-match="/about">About</a>
+        <a class="nav-link" href="/generator" data-nav-match="/generator">Plan a trip</a>
+        <a class="nav-link" href="/trips" data-nav-match="/trips">My trips</a>
+        <div class="nav-auth" data-nav-auth>
+          <a class="btn btn-ghost btn-sm" href="/login">Log in</a>
+          <a class="btn btn-primary btn-sm" href="/register">Get started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <section class="app-hero app-hero-compact">
+      <div class="container app-hero-inner">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Your travel shelf</p>
+          <h1>My trips.</h1>
+          <p class="app-hero-lead">Plans you have kept, ready for another look. Open one to read it, share it or let it go.</p>
+        </div>
+        <a class="btn btn-primary" href="/generator">Plan a new trip <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="section trips-section">
+      <div class="container">
+        <div class="trip-stats" role="group" aria-label="Trip totals">
+          <div class="stat-card"><span class="stat-value" id="trip-total">0</span><span class="stat-label">Trips saved</span></div>
+          <div class="stat-card stat-card-sun"><span class="stat-value" id="trip-public-total">0</span><span class="stat-label">Shared publicly</span></div>
+        </div>
+
+        <div class="form-alert form-alert-wide" id="trips-alert" role="alert" hidden></div>
+
+        <div class="trip-grid" id="trips-grid" aria-live="polite"></div>
+
+        <div class="empty-state" id="trips-empty" hidden>
+          <div class="empty-illustration" aria-hidden="true">
+            <span class="empty-route"></span>
+            <span class="empty-pin"></span>
+            <span class="empty-pin empty-pin-two"></span>
+          </div>
+          <h2>No trips on the shelf yet.</h2>
+          <p>Your first itinerary is a few answers away. It will show up here once you save it.</p>
+          <a class="btn btn-primary" href="/generator">Plan your first trip</a>
+        </div>
+
+        <div class="loading-stack" id="trips-loading" aria-live="polite">
+          <span class="sr-only">Loading trips</span>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+
+        <div class="load-more-wrap">
+          <button class="btn btn-ghost" id="load-more" type="button" hidden>Load more trips</button>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="trip-dialog" id="trip-dialog" aria-labelledby="trip-dialog-title">
+      <div class="trip-dialog-bar">
+        <div>
+          <p class="mini-label">Saved itinerary</p>
+          <h2 id="trip-dialog-title">Your trip</h2>
+        </div>
+        <button class="icon-button" id="trip-dialog-close" type="button" aria-label="Close itinerary">×</button>
+      </div>
+      <div class="trip-dialog-toolbar">
+        <label class="switch-row">
+          <span class="switch">
+            <input id="trip-public-toggle" type="checkbox">
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+          <span id="trip-public-label">Public share link</span>
+        </label>
+        <div class="trip-dialog-actions">
+          <button class="btn btn-ghost btn-sm" id="copy-share" type="button">Copy link</button>
+          <button class="btn btn-danger-ghost btn-sm" id="delete-trip" type="button">Delete trip</button>
+        </div>
+      </div>
+      <div class="trip-dialog-content" id="trip-dialog-content"></div>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="TRIP WEAVER home">
+          <img class="brand-mark" src="/assets/favicon.svg" alt="" width="36" height="36">
+          <span class="brand-name">TRIP <span>WEAVER</span></span>
+        </a>
+        <p>Your India trip, planned in minutes. Thoughtful AI itineraries for real journeys.</p>
+      </div>
+      <div class="footer-col">
+        <h2>Explore</h2>
+        <a href="/">Home</a>
+        <a href="/about">About &amp; FAQ</a>
+        <a href="/generator">Itinerary generator</a>
+      </div>
+      <div class="footer-col">
+        <h2>Your account</h2>
+        <a href="/login">Log in</a>
+        <a href="/register">Create an account</a>
+        <a href="/trips">My trips</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-year></span> TRIP WEAVER. Made for journeys across India.</p>
+      <p>AI suggestions can be imperfect. Check timings, availability and local advice before you go.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
