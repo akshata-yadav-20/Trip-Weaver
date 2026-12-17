@@ -39,3 +39,15 @@ export const writeLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 60
 });
+
+export const placeSearchLimiter = rateLimit({
+  ...sharedOptions,
+  windowMs: 15 * 60 * 1000,
+  limit: 180
+});
+
+export const routePlanLimiter = rateLimit({
+  ...sharedOptions,
+  windowMs: 15 * 60 * 1000,
+  limit: 40
+});

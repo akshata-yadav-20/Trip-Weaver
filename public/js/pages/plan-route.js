@@ -1,12 +1,15 @@
 import { requireSession } from '../api.js';
 import {
-  buildRankedRoutes,
-  getDestinationsForOrigin,
-  getLegFare,
-  getOrigins,
-  getRouteStops,
-  getRoutes
+  changesLabel,
+  fetchDriveGeometry,
+  formatDuration,
+  formatFareRange,
+  loadLocalPlaces,
+  modeLabel,
+  planRoute,
+  searchPlaces
 } from '../route-planner.js';
+import { platformFor } from '../transport-platforms.js';
 import {
   append,
   clearFieldErrors,
@@ -17,64 +20,29 @@ import {
 } from '../ui.js';
 
 const state = {
-  search: null,
-  routes: [],
-  selectedId: null
+  from: null,
+  to: null,
+  plan: null,
+  selectedId: null,
+  map: null,
+  layers: null,
+  mapToken: 0
 };
 
 function todayIso() {
-  const date = new Date();
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0')
-  ].join('-');
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 }
 
-function formatDuration(minutes) {
-  const total = Math.max(0, Math.round(Number(minutes) || 0));
-  const hours = Math.floor(total / 60);
-  const mins = total % 60;
-  if (!hours) return `${mins}m`;
-  if (!mins) return `${hours}h`;
-  return `${hours}h ${mins}m`;
+function redirectToLogin() {
+  const next = `${window.location.pathname}${window.location.search}`;
+  window.location.replace(`/login?next=${encodeURIComponent(next)}`);
 }
 
-function formatFare(amount) {
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0
-  }).format(Number(amount) || 0);
-}
-
-function formatMoment(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const day = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' }).format(date);
-  const time = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit' }).format(date);
-  return `${day}, ${time}`;
-}
-
-function modeLabel(mode) {
-  return String(mode || '').charAt(0).toUpperCase() + String(mode || '').slice(1);
-}
-
-function categorySlug(category) {
-  return category.toLowerCase().replace(/\s+/g, '-');
-}
-
-function createBadges(route, tag = 'div') {
-  const badges = el(tag, 'route-badges');
-  for (const category of route.categories) {
-    badges.append(el('span', `route-badge route-badge-${categorySlug(category)}`, category));
-  }
-  return badges;
-}
-
-function changesLabel(changes) {
-  if (changes === 0) return 'Direct';
-  return `${changes} ${changes === 1 ? 'change' : 'changes'}`;
+function hideResults() {
+  const results = document.getElementById('route-results');
+  if (results) results.hidden = true;
+  state.plan = null;
+  state.selectedId = null;
 }
 
 function clearErrorOnInput(form) {
@@ -89,68 +57,384 @@ function clearErrorOnInput(form) {
   form.addEventListener('change', clear);
 }
 
-function populateOrigins(select) {
-  const placeholder = new Option('Choose a city', '');
-  const options = getOrigins().map((origin) => new Option(origin, origin));
-  select.replaceChildren(placeholder, ...options);
-}
+/* ------------------------------------------------------------------ */
+/* Place autocomplete                                                  */
+/* ------------------------------------------------------------------ */
 
-function populateDestinations(select, origin) {
-  const placeholder = new Option(origin ? 'Choose a destination' : 'Choose a city first', '');
-  const options = origin
-    ? getDestinationsForOrigin(origin).map((destination) => new Option(destination, destination))
-    : [];
-  select.replaceChildren(placeholder, ...options);
-  select.disabled = !origin;
-}
+const POPULAR_PLACE_NAMES = [
+  'Delhi',
+  'Mumbai',
+  'Bengaluru',
+  'Chennai',
+  'Kolkata',
+  'Hyderabad',
+  'Jaipur',
+  'Varanasi',
+  'Kochi',
+  'Guwahati'
+];
 
-function readSearch(form) {
+function normalizeLocalPlace(place) {
   return {
-    from: form.elements.namedItem('from').value,
-    to: form.elements.namedItem('to').value,
-    date: form.elements.namedItem('date').value,
-    travellers: Number(form.elements.namedItem('travellers').value)
+    id: `local:${place.name}:${place.state}`,
+    name: place.name,
+    label: place.state ? `${place.name}, ${place.state}` : place.name,
+    state: place.state,
+    district: '',
+    country: 'India',
+    type: 'place',
+    lat: place.lat,
+    lon: place.lon
   };
 }
 
-function validateSearch(form, search) {
-  let valid = true;
-  const today = todayIso();
+function mergePlaces(local, remote, limit = 10) {
+  const merged = [];
+  const seen = new Set();
+  for (const place of [...local, ...remote]) {
+    const key = `${place.name.toLowerCase()}|${(place.state || place.district || '').toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(place);
+    if (merged.length >= limit) break;
+  }
+  return merged;
+}
 
-  if (!search.from) {
-    setFieldError(form, 'from', 'Choose a starting city.');
+function setupPlaceField({ form, input, list, field }) {
+  let items = [];
+  let active = -1;
+  let controller = null;
+  let timer = null;
+  let queryToken = 0;
+  let currentQuery = '';
+  let localIndex = null;
+  let localMatches = [];
+  let remoteMatches = [];
+
+  const optionId = (index) => `${list.id}-option-${index}`;
+
+  function close() {
+    list.hidden = true;
+    list.replaceChildren();
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    items = [];
+    active = -1;
+  }
+
+  function setActive(index) {
+    active = index;
+    [...list.children].forEach((child, childIndex) => {
+      if (child.getAttribute('role') !== 'option') return;
+      const selected = childIndex === index;
+      child.classList.toggle('is-active', selected);
+      child.setAttribute('aria-selected', String(selected));
+    });
+    const current = index >= 0 ? list.children[index] : null;
+    if (current) {
+      input.setAttribute('aria-activedescendant', optionId(index));
+      current.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function choose(place) {
+    state[field] = place;
+    input.value = place.label;
+    const error = form.querySelector(`[data-error-for="${field}"]`);
+    if (error) error.textContent = '';
+    input.removeAttribute('aria-invalid');
+    close();
+  }
+
+  function showStatus(message, isError = false) {
+    list.replaceChildren(
+      el('li', `combo-status${isError ? ' combo-status-error' : ''}`, message)
+    );
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    items = [];
+    active = -1;
+  }
+
+  function render(places) {
+    items = places;
+    active = -1;
+    list.replaceChildren();
+    if (!places.length) {
+      showStatus('No places found. Try another spelling.');
+      return;
+    }
+    places.forEach((place, index) => {
+      const region = [place.state, place.district]
+        .filter(Boolean)
+        .filter((value, position, all) => all.indexOf(value) === position)
+        .join(' · ');
+      const item = el('li', 'combo-option');
+      item.id = optionId(index);
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', 'false');
+      append(
+        item,
+        el('span', 'combo-option-name', place.name),
+        el('span', 'combo-option-region', region || 'India')
+      );
+      item.addEventListener('pointerdown', (event) => {
+        event.preventDefault();
+        choose(place);
+      });
+      list.append(item);
+    });
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function rerender() {
+    render(mergePlaces(localMatches, remoteMatches));
+  }
+
+  async function ensureIndex() {
+    if (!localIndex) localIndex = await loadLocalPlaces();
+    return localIndex;
+  }
+
+  function filterLocal(query) {
+    if (!localIndex) return [];
+    const needle = query.toLowerCase();
+    const starts = [];
+    const contains = [];
+    for (const place of localIndex) {
+      const name = place.name.toLowerCase();
+      const haystack = `${name} ${place.state.toLowerCase()}`;
+      if (!haystack.includes(needle)) continue;
+      (name.startsWith(needle) ? starts : contains).push(place);
+    }
+    return [...starts, ...contains].slice(0, 8).map(normalizeLocalPlace);
+  }
+
+  function popularPlaces() {
+    if (!localIndex) return [];
+    return POPULAR_PLACE_NAMES.map((name) =>
+      localIndex.find((place) => place.name.toLowerCase() === name.toLowerCase())
+    )
+      .filter(Boolean)
+      .map(normalizeLocalPlace);
+  }
+
+  async function refreshLocal(query) {
+    await ensureIndex();
+    if (currentQuery !== query) return;
+    localMatches = filterLocal(query);
+    if (localMatches.length || remoteMatches.length) {
+      rerender();
+    } else {
+      showStatus('Searching places…');
+    }
+  }
+
+  async function load(query) {
+    controller?.abort();
+    controller = new AbortController();
+    const token = (queryToken += 1);
+    try {
+      const places = await searchPlaces(query, controller.signal);
+      if (token !== queryToken || currentQuery !== query) return;
+      remoteMatches = places;
+      rerender();
+    } catch (error) {
+      if (error.name === 'AbortError' || token !== queryToken) return;
+      if (error.status === 401) {
+        redirectToLogin();
+        return;
+      }
+      if (!localMatches.length) {
+        showStatus(error.message || 'Could not search places. Please try again.', true);
+      }
+    }
+  }
+
+  async function showInitialOptions() {
+    if (input.value.trim()) return;
+    await ensureIndex();
+    if (input.value.trim() || document.activeElement !== input) return;
+    currentQuery = '';
+    localMatches = [];
+    remoteMatches = [];
+    render(popularPlaces());
+  }
+
+  input.addEventListener('input', () => {
+    state[field] = null;
+    hideResults();
+    window.clearTimeout(timer);
+    const query = input.value.trim();
+    currentQuery = query;
+    localMatches = [];
+    remoteMatches = [];
+    controller?.abort();
+    if (!query) {
+      showInitialOptions();
+      return;
+    }
+    if (query.length < 2) {
+      close();
+      return;
+    }
+    refreshLocal(query);
+    timer = window.setTimeout(() => load(query), 320);
+  });
+
+  input.addEventListener('keydown', (event) => {
+    if (list.hidden) return;
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActive(Math.min(items.length - 1, active + 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive(Math.max(0, active - 1));
+    } else if (event.key === 'Enter') {
+      if (active >= 0 && items[active]) {
+        event.preventDefault();
+        choose(items[active]);
+      }
+    } else if (event.key === 'Escape') {
+      close();
+    }
+  });
+
+  input.addEventListener('blur', () => {
+    window.setTimeout(close, 150);
+  });
+
+  input.addEventListener('focus', () => {
+    if (input.value.trim()) {
+      if (items.length) {
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+      }
+      return;
+    }
+    showInitialOptions();
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Validation                                                          */
+/* ------------------------------------------------------------------ */
+
+function validateSearch(form) {
+  let valid = true;
+  const date = form.elements.namedItem('date').value;
+  const travellers = Number(form.elements.namedItem('travellers').value);
+
+  if (!state.from) {
+    setFieldError(form, 'from', 'Choose a place from the suggestions.');
     valid = false;
   }
-  if (!search.to) {
-    setFieldError(form, 'to', 'Choose a destination.');
+  if (!state.to) {
+    setFieldError(form, 'to', 'Choose a place from the suggestions.');
     valid = false;
   }
-  if (search.from && search.to && search.from === search.to) {
-    setFieldError(form, 'to', 'From and to must be different.');
-    valid = false;
+  if (state.from && state.to) {
+    const same =
+      state.from.lat.toFixed(3) === state.to.lat.toFixed(3) &&
+      state.from.lon.toFixed(3) === state.to.lon.toFixed(3);
+    if (same) {
+      setFieldError(form, 'to', 'From and to must be different places.');
+      valid = false;
+    }
   }
-  if (!search.date) {
+  if (!date) {
     setFieldError(form, 'date', 'Choose a travel date.');
     valid = false;
-  } else if (search.date < today) {
+  } else if (date < todayIso()) {
     setFieldError(form, 'date', 'The travel date cannot be in the past.');
     valid = false;
   }
-  if (!Number.isInteger(search.travellers) || search.travellers < 1) {
-    setFieldError(form, 'travellers', 'Enter at least 1 traveller.');
+  if (!Number.isInteger(travellers) || travellers < 1 || travellers > 12) {
+    setFieldError(form, 'travellers', 'Enter between 1 and 12 travellers.');
     valid = false;
   }
 
   return valid;
 }
 
-function renderStops(route) {
-  const stops = getRouteStops(route);
+/* ------------------------------------------------------------------ */
+/* Rendering                                                           */
+/* ------------------------------------------------------------------ */
+
+function estimatedValue(text, className = '') {
+  const wrap = el('span', `est-value ${className}`.trim());
+  append(wrap, el('span', 'est-tag', 'Estimated'), el('span', 'est-text', text));
+  return wrap;
+}
+
+function categorySlug(category) {
+  return String(category).toLowerCase().replace(/\s+/g, '-');
+}
+
+function createBadges(option, tag = 'div') {
+  const badges = el(tag, 'route-badges');
+  for (const category of option.categories) {
+    badges.append(el('span', `route-badge route-badge-${categorySlug(category)}`, category));
+  }
+  return badges;
+}
+
+function supportPill(option, tag = 'span') {
+  return el(tag, `route-support route-support-${option.support}`, option.supportLabel);
+}
+
+function createOption(option, index) {
+  const button = el('button', 'route-option');
+  button.type = 'button';
+  button.dataset.routeId = option.id;
+  button.setAttribute('aria-pressed', 'false');
+  const categoryText = option.categories.length
+    ? ` Categories: ${option.categories.join(', ')}.`
+    : '';
+  button.setAttribute(
+    'aria-label',
+    `Option ${index + 1}: ${option.title}. Estimated ${formatDuration(option.metrics.totalMinutes)}, ` +
+      `estimated ${formatFareRange(option.metrics.fareLow, option.metrics.fareHigh)}, ` +
+      `${changesLabel(option.metrics.changes)}.${categoryText} View route details.`
+  );
+
+  const top = el('span', 'route-option-top');
+  append(
+    top,
+    el('span', 'route-option-index', `Option ${index + 1}`),
+    estimatedValue(formatDuration(option.metrics.totalMinutes), 'route-option-time')
+  );
+
+  const metrics = el('span', 'route-option-metrics');
+  append(
+    metrics,
+    el('span', '', `Estimated ${formatFareRange(option.metrics.fareLow, option.metrics.fareHigh)}`),
+    el('span', '', changesLabel(option.metrics.changes)),
+    el('span', '', `Estimated ${formatDuration(option.metrics.waitingMinutes)} buffers`)
+  );
+
+  append(
+    button,
+    top,
+    el('span', 'route-option-label', option.title),
+    createBadges(option, 'span'),
+    metrics,
+    supportPill(option)
+  );
+  button.addEventListener('click', () => selectOption(option.id));
+  return button;
+}
+
+function renderStops(stops) {
   const list = el('ol', 'route-stops');
   list.setAttribute('aria-label', 'Route stops');
   for (const stop of stops) {
     const item = el('li', 'route-stop');
-    append(item, el('span', 'route-stop-dot'), el('span', 'route-stop-label', stop));
+    append(item, el('span', 'route-stop-dot'), el('span', 'route-stop-label', stop.name));
     list.append(item);
   }
   return list;
@@ -158,19 +442,18 @@ function renderStops(route) {
 
 function renderBreak(routeBreak) {
   const box = el('div', `route-break${routeBreak.overnight ? ' route-break-overnight' : ''}`);
-  const heading = el(
-    'strong',
-    'route-break-title',
-    routeBreak.overnight ? 'Overnight break' : 'Waiting time'
-  );
   const transfer =
     routeBreak.nextPlace && routeBreak.nextPlace !== routeBreak.place
       ? ` · transfer to ${routeBreak.nextPlace}`
       : '';
   append(
     box,
-    heading,
-    el('span', 'route-break-detail', `${formatDuration(routeBreak.waitMinutes)} in ${routeBreak.place}${transfer}`)
+    el('strong', 'route-break-title', routeBreak.overnight ? 'Overnight break' : 'Transfer buffer'),
+    el(
+      'span',
+      'route-break-detail',
+      `Estimated ${formatDuration(routeBreak.waitMinutes)} in ${routeBreak.place}${transfer}`
+    )
   );
 
   if (routeBreak.overnight) {
@@ -183,147 +466,247 @@ function renderBreak(routeBreak) {
   return box;
 }
 
-function renderLeg(leg, travellers, routeBreak) {
+function renderLeg(leg, routeBreak) {
   const item = el('li', 'route-leg-item');
   const card = el('article', 'route-leg');
 
   const head = el('div', 'route-leg-head');
-  const mode = el('span', `route-mode route-mode-${leg.mode}`, modeLabel(leg.mode));
-  append(head, mode, el('span', 'route-leg-provider', leg.provider));
+  append(
+    head,
+    el('span', `route-mode route-mode-${leg.mode}`, modeLabel(leg.mode)),
+    el('span', 'route-leg-provider', leg.farePerVehicle ? 'per vehicle' : 'per person')
+  );
 
   const times = el('div', 'route-leg-times');
   const start = el('div', 'route-leg-point');
-  append(start, el('strong', '', leg.start.place), el('span', '', formatMoment(leg.start.at)));
+  append(start, el('strong', '', leg.from.name), el('span', '', 'Depart'));
   const arrow = el('span', 'route-leg-arrow', '→');
   arrow.setAttribute('aria-hidden', 'true');
   const end = el('div', 'route-leg-point route-leg-point-end');
-  append(end, el('strong', '', leg.end.place), el('span', '', formatMoment(leg.end.at)));
+  append(end, el('strong', '', leg.to.name), el('span', '', 'Arrive'));
   append(times, start, arrow, end);
-
-  const fare = getLegFare(leg, travellers);
-  const fareNote =
-    leg.fareType === 'per-person'
-      ? travellers > 1
-        ? `${formatFare(leg.fare)} per person × ${travellers}`
-        : 'per person'
-      : 'vehicle fare';
 
   const meta = el('div', 'route-leg-meta');
   append(
     meta,
-    el('span', '', formatDuration(leg.duration)),
-    el('span', '', formatFare(fare)),
-    el('span', '', fareNote)
+    el('span', '', `Estimated ${formatDuration(leg.durationMinutes)}`),
+    el(
+      'span',
+      '',
+      `Estimated ${formatFareRange(leg.fareLow, leg.fareHigh)} ${leg.farePerVehicle ? 'per vehicle' : 'per person'}`
+    ),
+    el('span', '', `${leg.distanceKm} km`)
   );
 
-  const book = el('a', 'btn btn-ghost btn-sm route-leg-book', 'Book');
-  book.href = leg.link;
-  book.target = '_blank';
-  book.rel = 'noopener noreferrer';
-  book.setAttribute('aria-label', `Book ${leg.mode} with ${leg.provider} (opens in a new tab)`);
+  append(card, head, times, meta);
+  if (leg.detail) card.append(el('p', 'route-leg-detail', leg.detail));
 
-  append(card, head, times, meta, book);
+  const platform = platformFor(leg.mode);
+  if (platform) {
+    const row = el('div', 'route-leg-book-row');
+    const book = el('a', 'btn btn-ghost btn-sm route-leg-book', 'Check and book');
+    book.href = platform.url;
+    book.target = '_blank';
+    book.rel = 'noopener noreferrer';
+    book.setAttribute(
+      'aria-label',
+      `Check and book ${modeLabel(leg.mode).toLowerCase()} on ${platform.name} (opens in a new tab)`
+    );
+    append(row, el('span', 'route-leg-book-note', `Opens ${platform.name}`), book);
+    card.append(row);
+  }
+
   append(item, card);
   if (routeBreak) item.append(renderBreak(routeBreak));
   return item;
 }
 
-function renderDetail(route, travellers) {
-  const detail = document.getElementById('route-detail');
-  const title = el('h2', 'route-detail-title', route.label);
-  title.id = 'route-detail-title';
+function renderDetail(option) {
+  const content = document.getElementById('route-detail-content');
+  const title = el('h2', 'route-detail-title', option.title);
   const head = el('div', 'route-detail-head');
-  append(head, el('p', 'mini-label', 'Selected route'), title, createBadges(route));
+  append(head, el('p', 'mini-label', 'Selected route'), title, createBadges(option));
 
   const metrics = el('div', 'route-detail-metrics');
   append(
     metrics,
-    el('span', 'route-metric', `${formatDuration(route.metrics.totalMinutes)} total`),
-    el('span', 'route-metric', `${formatFare(route.metrics.totalFare)} for ${travellers} ${travellers === 1 ? 'traveller' : 'travellers'}`),
-    el('span', 'route-metric', changesLabel(route.metrics.changes)),
-    el('span', 'route-metric', `${formatDuration(route.metrics.waitingMinutes)} waiting`)
+    el('span', 'route-metric', `Estimated ${formatDuration(option.metrics.totalMinutes)}`),
+    el(
+      'span',
+      'route-metric',
+      `Estimated ${formatFareRange(option.metrics.fareLow, option.metrics.fareHigh)} total`
+    ),
+    el('span', 'route-metric', changesLabel(option.metrics.changes)),
+    el('span', 'route-metric', `Estimated ${formatDuration(option.metrics.waitingMinutes)} buffers`)
   );
 
   const legs = el('ol', 'route-legs');
-  route.legs.forEach((leg, index) => {
-    const routeBreak = route.breaks.find((item) => item.afterLegIndex === index);
-    legs.append(renderLeg(leg, travellers, routeBreak));
+  option.legs.forEach((leg, index) => {
+    const routeBreak = option.breaks.find((entry) => entry.afterLegIndex === index);
+    legs.append(renderLeg(leg, routeBreak));
   });
 
   const note = el(
     'p',
     'route-detail-note',
-    'Fares are sample estimates. Per-person fares are multiplied by the traveller count; shared or private cab fares are charged once per vehicle.'
+    'Per-person fares are multiplied by the traveller count in the totals; cab fares are per vehicle. Transfer buffers include time to reach the station or airport and to board.'
   );
 
-  detail.replaceChildren(head, metrics, renderStops(route), legs, note);
+  content.replaceChildren(
+    head,
+    metrics,
+    supportPill(option, 'p'),
+    renderStops(option.stops),
+    legs,
+    note
+  );
 }
 
-function selectRoute(routeId) {
-  state.selectedId = routeId;
+/* ------------------------------------------------------------------ */
+/* Map                                                                 */
+/* ------------------------------------------------------------------ */
+
+function ensureMap() {
+  const Leaflet = window.L;
+  if (!Leaflet) return null;
+  if (state.map) return state.map;
+  const container = document.getElementById('route-map');
+  if (!container) return null;
+  state.map = Leaflet.map(container, { scrollWheelZoom: false });
+  Leaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(state.map);
+  state.layers = Leaflet.layerGroup().addTo(state.map);
+  return state.map;
+}
+
+async function drawMap(option) {
+  const card = document.getElementById('route-map-card');
+  if (!window.L) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const map = ensureMap();
+  if (!map) return;
+
+  const Leaflet = window.L;
+  const token = (state.mapToken += 1);
+  state.layers.clearLayers();
+  const bounds = [];
+
+  option.stops.forEach((stop, index) => {
+    const isEnd = index === 0 || index === option.stops.length - 1;
+    Leaflet.circleMarker([stop.lat, stop.lon], {
+      radius: isEnd ? 7 : 5,
+      weight: 2,
+      color: '#1f5c47',
+      fillColor: isEnd ? '#1f5c47' : '#f0b429',
+      fillOpacity: 1
+    })
+      .bindPopup(stop.name)
+      .addTo(state.layers);
+    bounds.push([stop.lat, stop.lon]);
+  });
+
+  for (const leg of option.legs) {
+    if (leg.mode === 'cab') {
+      let geometry = null;
+      try {
+        const route = await fetchDriveGeometry(leg.from, leg.to);
+        geometry = route?.geometry || null;
+      } catch {
+        geometry = null;
+      }
+      if (token !== state.mapToken) return;
+      if (geometry?.length) {
+        Leaflet.polyline(geometry, { color: '#1f5c47', weight: 4, opacity: 0.9 }).addTo(
+          state.layers
+        );
+        bounds.push(...geometry);
+        continue;
+      }
+      Leaflet.polyline(
+        [
+          [leg.from.lat, leg.from.lon],
+          [leg.to.lat, leg.to.lon]
+        ],
+        { color: '#1f5c47', weight: 4, dashArray: '6 8' }
+      ).addTo(state.layers);
+    } else {
+      const style =
+        leg.mode === 'flight'
+          ? { color: '#28536b', weight: 3, dashArray: '2 8' }
+          : leg.mode === 'train'
+            ? { color: '#7a5314', weight: 3, dashArray: '10 6' }
+            : { color: '#b4552d', weight: 3, dashArray: '6 6' };
+      Leaflet.polyline(
+        [
+          [leg.from.lat, leg.from.lon],
+          [leg.to.lat, leg.to.lon]
+        ],
+        style
+      ).addTo(state.layers);
+    }
+    bounds.push([leg.from.lat, leg.from.lon], [leg.to.lat, leg.to.lon]);
+  }
+
+  if (bounds.length) {
+    map.fitBounds(Leaflet.latLngBounds(bounds), { padding: [24, 24], maxZoom: 13 });
+  }
+  map.invalidateSize();
+}
+
+/* ------------------------------------------------------------------ */
+/* Results                                                             */
+/* ------------------------------------------------------------------ */
+
+function selectOption(optionId) {
+  state.selectedId = optionId;
   for (const button of document.querySelectorAll('.route-option')) {
-    const selected = button.dataset.routeId === routeId;
+    const selected = button.dataset.routeId === optionId;
     button.classList.toggle('is-selected', selected);
     button.setAttribute('aria-pressed', String(selected));
   }
-  const route = state.routes.find((item) => item.id === routeId);
-  if (route) renderDetail(route, state.search.travellers);
+  const option = state.plan?.options.find((item) => item.id === optionId);
+  if (!option) return;
+  renderDetail(option);
+  drawMap(option);
 }
 
-function createRouteOption(route, index) {
-  const button = el('button', 'route-option');
-  button.type = 'button';
-  button.dataset.routeId = route.id;
-  button.setAttribute('aria-pressed', 'false');
-  const categoryText = route.categories.length
-    ? ` Categories: ${route.categories.join(', ')}.`
-    : '';
-  button.setAttribute(
-    'aria-label',
-    `Option ${index + 1}: ${route.label}. ${formatDuration(route.metrics.totalMinutes)}, ` +
-      `${formatFare(route.metrics.totalFare)}, ${changesLabel(route.metrics.changes)}.` +
-      `${categoryText} View route details.`
-  );
-
-  const top = el('span', 'route-option-top');
-  append(top, el('span', 'route-option-index', `Option ${index + 1}`), el('span', 'route-option-time', formatDuration(route.metrics.totalMinutes)));
-  append(button, top, el('span', 'route-option-label', route.label), createBadges(route, 'span'));
-
-  const metrics = el('span', 'route-option-metrics');
-  append(
-    metrics,
-    el('span', '', formatFare(route.metrics.totalFare)),
-    el('span', '', changesLabel(route.metrics.changes)),
-    el('span', '', `${formatDuration(route.metrics.waitingMinutes)} waiting`)
-  );
-  button.append(metrics);
-  button.addEventListener('click', () => selectRoute(route.id));
-  return button;
-}
-
-function renderResults(search, routes) {
+function renderResults(plan) {
   const results = document.getElementById('route-results');
   const summary = document.getElementById('route-summary');
   const options = document.getElementById('route-options');
-  const detail = document.getElementById('route-detail');
+  const detail = document.getElementById('route-detail-content');
+  const mapCard = document.getElementById('route-map-card');
 
   results.hidden = false;
+  state.plan = plan;
   summary.textContent =
-    `${search.from} → ${search.to} · ${formatDate(search.date)} · ` +
-    `${search.travellers} ${search.travellers === 1 ? 'traveller' : 'travellers'}`;
+    `${plan.from.label} → ${plan.to.label} · ${formatDate(plan.date)} · ` +
+    `${plan.travellers} ${plan.travellers === 1 ? 'traveller' : 'travellers'}`;
 
-  if (!routes.length) {
-    options.replaceChildren(el('p', 'route-empty', 'No sample route exists for that city pair.'));
-    detail.replaceChildren(el('p', 'route-empty', 'Choose one of the sample city pairs and try again.'));
+  if (!plan.options.length) {
+    options.replaceChildren(el('p', 'route-empty', plan.reason || 'No route found.'));
+    detail.replaceChildren(
+      el('p', 'route-empty', 'Try different places, or a date further ahead.')
+    );
+    mapCard.hidden = true;
     results.scrollIntoView({ block: 'start' });
     return;
   }
 
-  state.routes = routes;
-  options.replaceChildren(...routes.map(createRouteOption));
-  selectRoute(routes[0].id);
+  options.replaceChildren(...plan.options.map(createOption));
+  selectOption(plan.options[0].id);
   results.scrollIntoView({ block: 'start' });
 }
+
+/* ------------------------------------------------------------------ */
+/* Init                                                                */
+/* ------------------------------------------------------------------ */
 
 export async function init() {
   const form = document.getElementById('route-form');
@@ -341,46 +724,53 @@ export async function init() {
     return;
   }
 
-  const from = document.getElementById('route-from');
-  const to = document.getElementById('route-to');
   const date = document.getElementById('route-date');
   const submit = document.getElementById('route-submit');
-  const results = document.getElementById('route-results');
-
-  populateOrigins(from);
-  populateDestinations(to, '');
   date.min = todayIso();
-  clearErrorOnInput(form);
 
-  from.addEventListener('change', () => {
-    populateDestinations(to, from.value);
-    results.hidden = true;
+  setupPlaceField({
+    form,
+    input: document.getElementById('route-from'),
+    list: document.getElementById('route-from-list'),
+    field: 'from'
+  });
+  setupPlaceField({
+    form,
+    input: document.getElementById('route-to'),
+    list: document.getElementById('route-to-list'),
+    field: 'to'
   });
 
-  for (const control of [to, date, form.elements.namedItem('travellers')]) {
-    control.addEventListener('change', () => {
-      results.hidden = true;
-    });
+  clearErrorOnInput(form);
+
+  for (const control of [date, form.elements.namedItem('travellers')]) {
+    control.addEventListener('change', hideResults);
   }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearFieldErrors(form);
     if (alert) alert.hidden = true;
+    if (!validateSearch(form)) return;
 
-    const search = readSearch(form);
-    if (!validateSearch(form, search)) return;
-
-    setButtonLoading(submit, true, 'Finding sample routes…');
+    const travellers = Number(form.elements.namedItem('travellers').value);
+    setButtonLoading(submit, true, 'Finding routes…');
     try {
-      state.search = search;
-      const rawRoutes = await getRoutes(search.from, search.to, search.date);
-      const ranked = buildRankedRoutes(rawRoutes, search.travellers);
-      renderResults(search, ranked);
+      const plan = await planRoute({
+        from: state.from,
+        to: state.to,
+        date: form.elements.namedItem('date').value,
+        travellers
+      });
+      renderResults(plan);
     } catch (error) {
+      if (error.status === 401) {
+        redirectToLogin();
+        return;
+      }
       if (alert) {
         alert.hidden = false;
-        alert.textContent = error.message || 'Could not load sample routes. Please try again.';
+        alert.textContent = error.message || 'Could not find routes. Please try again.';
       }
     } finally {
       setButtonLoading(submit, false);

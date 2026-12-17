@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Plan Your Route - TripWeaver</title>
-  <meta name="description" content="Compare sample ways to travel between three Indian city pairs, with route options, changes, waiting time and booking links.">
+  <meta name="description" content="Compare cab, train, bus and flight options between any two places in India, with estimated times and fares, a map and booking links.">
   <meta name="theme-color" content="#1f5c47">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body data-page="plan-route">
@@ -43,13 +44,13 @@
         <div>
           <p class="eyebrow"><span class="eyebrow-dot"></span> Route planner</p>
           <h1>Plan your route</h1>
-          <p class="app-hero-lead">Compare the ways to get there, then book each leg where it happens.</p>
-          <p class="sample-data-line"><span class="pill pill-sun">Sample data</span> Times, fares and providers are illustrative, not live.</p>
+          <p class="app-hero-lead">Any city, town or village in India. Compare cab, train, bus and flight options, then book each leg where it happens.</p>
+          <p class="sample-data-line"><span class="pill pill-sun">Estimates</span> Times and fares are estimated, never live.</p>
         </div>
         <div class="app-hero-stamp" aria-hidden="true">
-          <span class="app-hero-stamp-top">3 city pairs</span>
-          <strong>one route</strong>
-          <span class="app-hero-stamp-bottom">sample data</span>
+          <span class="app-hero-stamp-top">multi-modal</span>
+          <strong>one journey</strong>
+          <span class="app-hero-stamp-bottom">India-wide</span>
         </div>
       </div>
     </section>
@@ -69,17 +70,19 @@
           <div class="form-grid">
             <div class="field">
               <label for="route-from">From</label>
-              <select id="route-from" name="from" required>
-                <option value="">Choose a city</option>
-              </select>
+              <div class="combo">
+                <input id="route-from" name="from" type="text" placeholder="City, town or village" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="route-from-list" required>
+                <ul class="combo-list" id="route-from-list" role="listbox" aria-label="From place suggestions" hidden></ul>
+              </div>
               <p class="field-error" data-error-for="from"></p>
             </div>
 
             <div class="field">
               <label for="route-to">To</label>
-              <select id="route-to" name="to" required disabled>
-                <option value="">Choose a city</option>
-              </select>
+              <div class="combo">
+                <input id="route-to" name="to" type="text" placeholder="City, town or village" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="route-to-list" required>
+                <ul class="combo-list" id="route-to-list" role="listbox" aria-label="To place suggestions" hidden></ul>
+              </div>
               <p class="field-error" data-error-for="to"></p>
             </div>
 
@@ -91,16 +94,16 @@
 
             <div class="field">
               <label for="route-travellers">Travellers</label>
-              <input id="route-travellers" name="travellers" type="number" min="1" step="1" value="2" inputmode="numeric" required>
+              <input id="route-travellers" name="travellers" type="number" min="1" max="12" step="1" value="2" inputmode="numeric" required>
               <p class="field-error" data-error-for="travellers"></p>
             </div>
           </div>
 
           <button class="btn btn-primary btn-lg btn-block route-search-submit" id="route-submit" type="submit">
-            <span>Show sample routes</span>
+            <span>Find routes</span>
             <span aria-hidden="true">→</span>
           </button>
-          <p class="form-note">City choices are limited to the three sample pairs. No booking or payment happens on TripWeaver.</p>
+          <p class="form-note">Search covers India. No booking or payment happens on TripWeaver.</p>
         </form>
 
         <aside class="route-aside" aria-label="About Plan Your Route">
@@ -108,15 +111,15 @@
             <p class="mini-label">How it works</p>
             <h2>One journey, a few ways.</h2>
             <ul class="simple-list">
-              <li>Choose one of the sample city pairs.</li>
-              <li>Compare time, fare and changes.</li>
-              <li>Open a leg’s official platform to book it.</li>
+              <li>Search any Indian place.</li>
+              <li>Compare time, fare range and changes.</li>
+              <li>Open a leg’s platform to check and book it.</li>
             </ul>
           </div>
           <div class="aside-card aside-card-green">
             <span class="aside-icon" aria-hidden="true">✦</span>
-            <h2>No maps, no make-believe.</h2>
-            <p>A simple stops line shows the shape of the route. Times and fares stay clearly marked as sample data.</p>
+            <h2>Estimates, clearly labelled.</h2>
+            <p>Road distance and driving time come from OpenStreetMap routing. Rail, bus and flight durations and every fare are estimates, marked as such.</p>
           </div>
           <div class="aside-quote">
             <p>“The best route is the one that fits the day you want to have.”</p>
@@ -130,21 +133,29 @@
       <div class="container">
         <div class="route-results-head">
           <div>
-            <p class="eyebrow">Sample routes</p>
+            <p class="eyebrow">Route options</p>
             <h2 id="route-results-title">Ways to get there</h2>
           </div>
-          <span class="pill pill-sun">Sample data</span>
+          <span class="pill pill-sun">Estimated, not live</span>
         </div>
         <p class="route-summary" id="route-summary" aria-live="polite"></p>
 
         <div class="route-results-layout">
           <div class="route-options" id="route-options" role="group" aria-label="Route options"></div>
-          <section class="route-detail" id="route-detail" aria-live="polite" aria-labelledby="route-detail-title">
-            <h2 class="sr-only" id="route-detail-title">Route details</h2>
-          </section>
+          <div class="route-detail-stack">
+            <section class="route-detail" aria-labelledby="route-detail-title">
+              <h2 class="sr-only" id="route-detail-title">Route details</h2>
+              <div id="route-detail-content" aria-live="polite"></div>
+            </section>
+            <section class="route-map-card" id="route-map-card" aria-label="Map of the selected route" hidden>
+              <div id="route-map" class="route-map"></div>
+              <p class="route-map-note">Map data © OpenStreetMap contributors. Flights and unknown rail paths are drawn as straight lines, not actual tracks.</p>
+            </section>
+          </div>
         </div>
 
-        <p class="route-disclaimer">Sample data only. Times, fares and providers are not live. Book links open official platform main pages in a new tab; verify every detail before travelling.</p>
+        <p class="route-disclaimer">Every time and fare here is an estimate, not live availability. Road distances and driving times are routed by OSRM over OpenStreetMap data. Rail, bus and flight durations, transfer buffers and fares are modelled from the assumptions in the server config. Book links open external platform pages in a new tab; verify every detail before travelling.</p>
+        <p class="route-attribution">Place search by Photon © OpenStreetMap contributors (ODbL). Airports and route hints from OpenFlights (ODbL). Railway stations from Indian Railway Data (MIT). Bus hubs from OpenStreetMap (ODbL). Map tiles © OpenStreetMap contributors.</p>
       </div>
     </section>
   </main>
@@ -177,6 +188,7 @@
     </div>
   </footer>
 
+  <script src="/vendor/leaflet/leaflet.js"></script>
   <script type="module" src="/js/app.js"></script>
 </body>
 </html>

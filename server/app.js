@@ -11,6 +11,7 @@ import authRoutes from './routes/auth.js';
 import configRoutes from './routes/config.js';
 import healthRoutes from './routes/health.js';
 import itineraryRoutes from './routes/itineraries.js';
+import routePlannerRoutes from './routes/route-planner.js';
 import sharedRoutes from './routes/shared.js';
 import tripRoutes from './routes/trips.js';
 
@@ -47,7 +48,7 @@ function verifyRequestOrigin(req, _res, next) {
   );
 }
 
-function securityHeaders() {
+export function securityHeaders() {
   const authDomain = config.firebase.web.authDomain;
   const frameSources = [
     "'self'",
@@ -69,7 +70,9 @@ function securityHeaders() {
           "'self'",
           'data:',
           'https://*.googleusercontent.com',
-          'https://www.gstatic.com'
+          'https://www.gstatic.com',
+          'https://*.tile.openstreetmap.org',
+          'https://tile.openstreetmap.org'
         ],
         objectSrc: ["'none'"],
         scriptSrc: ["'self'", 'https://www.gstatic.com', 'https://apis.google.com'],
@@ -121,6 +124,7 @@ export function createApp() {
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/itineraries', attachUser, itineraryRoutes);
+  app.use('/api/route-planner', attachUser, routePlannerRoutes);
   app.use('/api/trips', attachUser, tripRoutes);
   app.use('/api/shared', sharedRoutes);
 

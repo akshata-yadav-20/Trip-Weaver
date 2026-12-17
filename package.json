@@ -10,7 +10,9 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "nodemon server/index.js",
-    "db:init": "node server/scripts/init-db.js"
+    "db:init": "node server/scripts/init-db.js",
+    "data:build": "node server/scripts/build-transport-data.js",
+    "test:route": "node server/scripts/test-route-engine.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

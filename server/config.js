@@ -64,7 +64,7 @@ export const config = Object.freeze({
   appOrigin,
   trustProxy: parseTrustProxy(env.TRUST_PROXY),
   session: Object.freeze({
-    cookieName: 'yp_session',
+    cookieName: 'tw_session',
     ttlDays: sessionTtlDays,
     ttlMs: sessionTtlDays * 24 * 60 * 60 * 1000,
     secure: cookieSecure
@@ -74,7 +74,7 @@ export const config = Object.freeze({
     port: intEnv('MYSQL_PORT', 3306),
     user: env.MYSQL_USER || 'root',
     password: env.MYSQL_PASSWORD || '',
-    database: env.MYSQL_DATABASE || 'yatraplan_app',
+    database: env.MYSQL_DATABASE || 'tripweaver_app',
     connectionLimit: Math.max(1, intEnv('MYSQL_CONNECTION_LIMIT', 10)),
     ssl: boolEnv('MYSQL_SSL')
       ? { rejectUnauthorized: boolEnv('MYSQL_SSL_REJECT_UNAUTHORIZED', true) }
@@ -101,5 +101,11 @@ export const config = Object.freeze({
       anthropic: env.ANTHROPIC_API_KEY || '',
       gemini: env.GEMINI_API_KEY || ''
     })
+  }),
+  routing: Object.freeze({
+    photonUrl: (env.PHOTON_URL || 'https://photon.komoot.io').replace(/\/+$/, ''),
+    osrmUrl: (env.OSRM_URL || 'https://router.project-osrm.org').replace(/\/+$/, ''),
+    timeoutMs: Math.max(3000, intEnv('ROUTE_UPSTREAM_TIMEOUT_MS', 10_000)),
+    minIntervalMs: Math.max(0, intEnv('ROUTE_UPSTREAM_MIN_INTERVAL_MS', 1000))
   })
 });

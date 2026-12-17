@@ -2,31 +2,72 @@
 
 **Your India trip, planned in minutes.**
 
-TripWeaver is a free AI-powered travel planner for destinations across India. A traveller describes a trip, the server asks an AI provider for a structured itinerary, and the result is shown as a day-by-day plan with activities and practical notes. Signed-in travellers can save plans to MySQL and create a public, read-only share link.
+TripWeaver is a free AI-powered travel planner for destinations across India. Describe a trip and the server asks an AI provider for a structured itinerary, shown as a day-by-day plan with activities and practical notes. Signed-in travellers can save plans to MySQL, share them with a public link, compare transport options between any two places, and jump to stay and booking platforms.
 
-## What is included
+<p>
+  <img alt="Node.js 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white">
+  <img alt="Express 5" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
+  <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white">
+  <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/Frontend-Vanilla%20JS-F7DF1E?logo=javascript&logoColor=black">
+  <img alt="Firebase Auth" src="https://img.shields.io/badge/Auth-Firebase-FFCA28?logo=firebase&logoColor=black">
+  <img alt="Leaflet" src="https://img.shields.io/badge/Map-Leaflet-199900?logo=leaflet&logoColor=white">
+</p>
 
-- **Home** and **About / FAQ** pages
-- **Register** and **Login** with Firebase email/password and Google sign-in
-- **Itinerary Generator** (login required) for 1–14 day trips
-- **Find Stays** (login required) with a validated stay search and links to Booking.com, MakeMyTrip and Goibibo
-- **Plan Your Route** (login required) with sample multi-leg routes, calculated category winners and external booking links
-- **My Trips** (login required) with view, share toggle, copy link and delete
-- **Shared Itinerary** at `/shared/:publicId` (public, read-only)
-- Server-side AI integration for **OpenAI**, **Anthropic** or **Gemini**
-- MySQL 8 persistence with a connection pool
-- Firebase ID-token verification on the server and an opaque, HTTP-only session cookie
-- Responsive vanilla HTML/CSS/ES-module frontend
-- State-first destination suggestions covering all 28 states and 8 union territories
+---
+
+## Table of contents
+
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Configure `.env`](#configure-env)
+- [Database](#database)
+- [Plan Your Route](#plan-your-route)
+- [API overview](#api-overview)
+- [Security notes](#security-notes)
+- [Project structure](#project-structure)
+- [Testing](#testing)
+- [Data sources and credits](#data-sources-and-credits)
+- [Troubleshooting](#troubleshooting)
+
+## Features
+
+**Plan**
+- AI itinerary generator for 1-14 day trips, with pace, interests and free-text notes
+- Structured, validated day-by-day itineraries with activities, packing list and travel tips
+- Destination suggestions covering all 28 states and 8 union territories
+- Save trips, copy a share link, toggle public/private, or delete them
+
+**Stay**
+- Validated stay search (place, dates, adults, rooms)
+- Links to Booking.com, MakeMyTrip and Goibibo
+
+**Travel**
+- Multi-modal route planner for any city, town or village in India
+- Nearest airport, railway station and bus hub detection at both ends
+- Cab, train, bus and flight options, including cab legs to reach hubs
+- Estimated fare ranges, changes, transfer buffers and overnight-break hints
+- Option categories: Best Value, Fastest, Cheapest, Comfortable
+- Leaflet map of the selected route and its stops
+- Per-leg **Check and book** links and **Find a stay here** for overnight breaks
+
+**Account**
+- Email/password and Google sign-in through Firebase Authentication
+- HTTP-only opaque session cookie; the Firebase client session is discarded after sign-in
+- Public read-only shared itineraries at `/shared/:publicId`
+
+**Craft**
+- Responsive vanilla HTML/CSS/ES-module frontend with no build step
 - Helmet CSP, API rate limits, Zod validation and parameterised SQL
-
-Destination suggestions use a filtered subset of the [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database) under the ODbL 1.0 license. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The destination field remains free text, so places outside the suggestion dataset can still be entered.
+- Server-side caching and throttling for all third-party routing calls
 
 ## Tech stack
 
 | Layer | Choice |
 | --- | --- |
 | Frontend | Plain HTML, CSS and vanilla JavaScript ES modules |
+| Map | Leaflet 1.9.4 (vendored) with OpenStreetMap tiles |
 | Firebase web SDK | Pinned to `10.14.1`, loaded from `https://www.gstatic.com/firebasejs/10.14.1/` |
 | Backend | Node.js 18+ and Express 5 |
 | Database | MySQL 8 via `mysql2/promise` connection pool |
@@ -46,13 +87,13 @@ No frontend framework, bundler or frontend npm package is used. There is no fron
   - Google enabled
   - A web app registration
   - A service account key
-  - `localhost` and your production domain added under Authentication → Settings → Authorized domains
+  - `localhost` and your production domain added under Authentication -> Settings -> Authorized domains
 - An API key for one supported AI provider
 
 ## Quick start
 
 ```powershell
-cd C:\Users\Asus\Documents\yatraplan
+cd TripWeaver
 npm install
 Copy-Item .env.example .env
 # Fill in .env (see below)
@@ -67,6 +108,8 @@ For a production-style start:
 ```powershell
 npm start
 ```
+
+The bundled transport and place snapshots ship with the app, so no data build is needed to run it.
 
 ## Configure `.env`
 
@@ -97,7 +140,7 @@ MYSQL_HOST=127.0.0.1
 MYSQL_PORT=3306
 MYSQL_USER=tripweaver
 MYSQL_PASSWORD=your-strong-password
-MYSQL_DATABASE=yatraplan_app
+MYSQL_DATABASE=tripweaver_app
 MYSQL_CONNECTION_LIMIT=10
 MYSQL_SSL=false
 ```
@@ -105,13 +148,13 @@ MYSQL_SSL=false
 A local setup might look like this in the MySQL client:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS yatraplan_app
+CREATE DATABASE IF NOT EXISTS tripweaver_app
   CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
 CREATE USER IF NOT EXISTS 'tripweaver'@'localhost'
   IDENTIFIED BY 'your-strong-password';
 
-GRANT ALL PRIVILEGES ON yatraplan_app.* TO 'tripweaver'@'localhost';
+GRANT ALL PRIVILEGES ON tripweaver_app.* TO 'tripweaver'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
@@ -119,7 +162,7 @@ You can also let `npm run db:init` create the database if the configured MySQL u
 
 ### Firebase web configuration (public)
 
-From Firebase Console → Project settings → Your apps → Web app configuration:
+From Firebase Console -> Project settings -> Your apps -> Web app configuration:
 
 ```dotenv
 FIREBASE_API_KEY=...
@@ -134,7 +177,7 @@ These values are public identifiers, not secrets. They are served to the browser
 
 ### Firebase Admin configuration (server only)
 
-From Firebase Console → Project settings → Service accounts → Generate new private key:
+From Firebase Console -> Project settings -> Service accounts -> Generate new private key:
 
 ```dotenv
 FIREBASE_PROJECT_ID=your-project
@@ -183,6 +226,17 @@ AI_TIMEOUT_MS=90000
 
 Model names change over time. Set `AI_MODEL` to a model your provider account can use. For long itineraries, raise `AI_MAX_OUTPUT_TOKENS` if your chosen model supports a larger output.
 
+### Journey planner overrides (optional)
+
+```dotenv
+PHOTON_URL=https://photon.komoot.io
+OSRM_URL=https://router.project-osrm.org
+ROUTE_UPSTREAM_TIMEOUT_MS=10000
+ROUTE_UPSTREAM_MIN_INTERVAL_MS=1000
+```
+
+The defaults point at the public Photon and OSRM demo services. They are fine for light testing; self-host or use a commercial instance for production traffic.
+
 ## Database
 
 ```powershell
@@ -191,25 +245,40 @@ npm run db:init
 
 Tables created:
 
-- `users` — Firebase UID, profile fields and login timestamps
-- `sessions` — hashed opaque session tokens and expiry
-- `trips` — saved trip brief, structured itinerary, sharing state and public ID
-- `app_meta` — schema-version marker used by the init script
+- `users` - Firebase UID, profile fields and login timestamps
+- `sessions` - hashed opaque session tokens and expiry
+- `trips` - saved trip brief, structured itinerary, sharing state and public ID
+- `app_meta` - schema-version marker used by the init script
 
 The app uses `mysql2/promise` with a pooled connection and parameterised queries. No password hashes are stored.
 
-## Plan Your Route sample data
+## Plan Your Route
 
-`public/js/route-sample-data.js` contains three illustrative city pairs: Indore → Manali, Mumbai → Goa and Delhi → Jaipur. Times, fares and providers are sample values, clearly labelled in the UI.
+The journey planner works for any city, town or village in India and builds multi-modal options between two places.
 
-`public/js/route-planner.js` exposes `getRoutes(from, to, date)` as the single data-access function, so a real routing API can replace the sample lookup later. It also calculates:
+### Finding places
 
-- Total time including waiting
-- Traveller-adjusted fares (cab/vehicle fares are not multiplied)
-- Changes and late-night waiting
-- Best Value, Fastest, Cheapest and Comfortable winners
+- The From/To fields load a local index of **4,328 Indian cities and towns with coordinates** (`public/data/india-places.json`). Clicking an empty field shows popular places; typing filters the full index instantly.
+- Live **Photon** search (OpenStreetMap based, India only, server-proxied) fills in villages and other places the index does not cover. Both result sets are merged and deduplicated.
+- Public Nominatim is not used for autocomplete.
 
-Each leg's Book link opens an official transport platform main page. No search parameters are guessed.
+### Building routes
+
+- Nearest airports, railway stations and bus hubs are found at both ends, then connected with OSRM road distances.
+- Airports come from **OpenFlights**, railway stations from **Indian Railway Data**, and bus hubs from **OpenStreetMap** (see `THIRD_PARTY_NOTICES.md`). The snapshots are bundled in `server/data/`.
+- Road distance, driving time and map lines come from **OSRM** over OpenStreetMap data.
+- Every assumed speed, fare rate, transfer buffer, search radius and pruning threshold lives in `server/route-estimates.js`.
+- Results are labelled **Estimated** throughout. Direct flights are only called direct when the archived OpenFlights route data lists the airport pair; every other train, bus or flight option says **"Possible route, check availability"**.
+- Impractical connections are dropped (excessive access time, too many changes, or far slower than driving).
+- The page is login protected and the API requires a session. Server-side responses are cached (places for a day, road routes for a week, plans for 15 minutes) and upstream calls are throttled.
+
+### Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/route-planner/places?q=...` | India-only place autocomplete |
+| `GET` | `/api/route-planner/plan?fromLat=...&fromLon=...&toLat=...&toLon=...&fromLabel=...&toLabel=...&date=...&travellers=...` | Multi-modal options |
+| `GET` | `/api/route-planner/drive?fromLat=...&fromLon=...&toLat=...&toLon=...` | Road geometry for the selected route |
 
 ## Find Stays platform links
 
@@ -233,6 +302,8 @@ npm start
 
 The server logs the URL, for example `http://localhost:3000`.
 
+On Windows, both MySQL and the app can run as services so they start with the machine. For MySQL, install the service with `mysqld --install`. For the Node app, use a service wrapper such as [NSSM](https://nssm.cc/) (`nssm install TripWeaver "C:\Program Files\nodejs\node.exe" "server\index.js"` plus the project directory as the working directory).
+
 ## API overview
 
 | Method | Path | Access | Purpose |
@@ -243,6 +314,9 @@ The server logs the URL, for example `http://localhost:3000`.
 | `GET` | `/api/auth/me` | Session | Current user |
 | `DELETE` | `/api/auth/session` | Public | Clear the session cookie and revoke the session |
 | `POST` | `/api/itineraries/generate` | Session | Generate an itinerary with the configured AI provider |
+| `GET` | `/api/route-planner/places` | Session | India-only place autocomplete |
+| `GET` | `/api/route-planner/plan` | Session | Multi-modal route options |
+| `GET` | `/api/route-planner/drive` | Session | Road geometry for the map |
 | `GET` | `/api/trips` | Session | Paginated list of the user's trips |
 | `POST` | `/api/trips` | Session | Save a generated itinerary |
 | `GET` | `/api/trips/:id` | Owner | Full saved trip |
@@ -268,7 +342,7 @@ Authentication flow:
 - Shared trip responses omit owner information.
 - Trips are private by default and can be made public or private again.
 - Helmet sets CSP, HSTS in production, framing protection and related headers.
-- Rate limits apply globally and more tightly to authentication and AI generation.
+- Rate limits apply globally (300 requests / 15 min) and more tightly to sign-in (30 / 15 min), AI generation (10 / hour), route planning (40 / 15 min) and place search (180 / 15 min).
 
 For production:
 
@@ -284,34 +358,81 @@ Serve over HTTPS, use a least-privilege MySQL user, keep `.env` out of version c
 ## Project structure
 
 ```text
-yatraplan/
+TripWeaver/
 ├── public/
 │   ├── index.html, about.html, login.html, register.html,
 │   │   generator.html, find-stays.html, plan-route.html, trips.html,
 │   │   shared.html, 404.html, 500.html
-│   ├── assets/favicon.svg
+│   ├── assets/
+│   │   ├── favicon.svg
+│   │   ├── hero-video.mp4
+│   │   └── destinations/ (home-page destination photos)
+│   ├── data/india-places.json
 │   ├── css/styles.css
+│   ├── vendor/leaflet/
 │   └── js/
 │       ├── app.js, api.js, nav.js, ui.js, firebase-client.js,
 │       │   itinerary-view.js, pdf-export.js, india-destinations.js,
-│       │   stay-platforms.js, route-sample-data.js, route-planner.js
+│       │   stay-platforms.js, transport-platforms.js, route-planner.js
 │       └── pages/
 │           ├── auth-common.js, login.js, register.js
 │           ├── generator.js, find-stays.js, plan-route.js, trips.js, shared.js
 ├── server/
 │   ├── index.js, app.js, config.js, db.js, errors.js, firebase.js,
-│   │   schemas.js, validation.js
+│   │   schemas.js, validation.js, route-estimates.js
+│   ├── data/
+│   │   ├── airports-in.json
+│   │   ├── air-routes-in.json
+│   │   ├── rail-stations-in.json
+│   │   └── bus-stations-in.json
 │   ├── middleware/auth.js, middleware/rate-limits.js
 │   ├── routes/auth.js, routes/config.js, routes/health.js,
-│   │   routes/itineraries.js, routes/shared.js, routes/trips.js
-│   ├── services/itinerary-ai.js, services/session.js
-│   ├── scripts/init-db.js
+│   │   routes/itineraries.js, routes/route-planner.js, routes/shared.js, routes/trips.js
+│   ├── services/itinerary-ai.js, services/session.js, services/photon.js,
+│   │   services/osrm.js, services/route-cache.js, services/route-engine.js,
+│   │   services/transport-hubs.js, services/geo.js
+│   ├── scripts/init-db.js, scripts/build-transport-data.js,
+│   │   scripts/test-route-engine.js
 │   └── sql/schema.sql
 ├── .env.example
 ├── package.json
 ├── THIRD_PARTY_NOTICES.md
 └── README.md
 ```
+
+## Testing
+
+The journey planner has a development check suite:
+
+```powershell
+npm run test:route
+```
+
+It exercises place search, hub lookup, OSRM road routing, full plans for a village-to-city pair, a short trip and a long trip, plus the HTTP endpoints (validation, past-date rejection and login protection). It calls the real Photon and OSRM services, so it needs internet access and is polite to the public instances. MySQL is not required.
+
+To refresh the bundled transport snapshots:
+
+```powershell
+npm run data:build
+npm run data:build -- --bus-hubs
+```
+
+The first rebuilds airports and railway stations; `--bus-hubs` also refreshes bus stations from OpenStreetMap via Photon.
+
+## Data sources and credits
+
+Full attributions and licences are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). In short:
+
+- **Countries States Cities Database** (ODbL 1.0) - destination suggestions and the local place index
+- **OpenStreetMap** contributors (ODbL 1.0) - place search, map data, bus hubs
+- **Photon** (Apache 2.0) - geocoding software
+- **OSRM** (BSD-2-Clause) - road routing software
+- **OpenFlights** (ODbL 1.0) - Indian airports and archived air routes
+- **Indian Railway Data** by prasenjit-27 (MIT) - railway stations
+- **Leaflet** (BSD-2-Clause) - map library
+- **Wikimedia Commons** photographers - home-page destination photos
+
+OpenStreetMap tiles are used under the OSM Foundation tile usage policy; use an appropriate tile provider for production traffic.
 
 ## Troubleshooting
 
@@ -325,10 +446,13 @@ Check `MYSQL_USER`, `MYSQL_PASSWORD` and the user's host grant.
 The configured database already belongs to another project. Set `MYSQL_DATABASE` to a new, empty database name. Nothing is dropped automatically.
 
 **Firebase sign-in fails with `auth/unauthorized-domain`**
-Add `localhost` and your production host under Firebase Authentication → Settings → Authorized domains.
+Add `localhost` and your production host under Firebase Authentication -> Settings -> Authorized domains.
 
 **Google popup is blocked**
 Allow popups for the site and try again.
+
+**The From/To dropdown is empty**
+The field needs a session; if the page silently redirects to login, sign in first. If only Photon is unreachable, the local city index still works for cities and towns.
 
 **`AI_NOT_CONFIGURED`**
 Set `AI_PROVIDER`, `AI_MODEL` and the matching provider API key in `.env`, then restart the server.

@@ -57,6 +57,29 @@ export const updateTripSchema = z
     message: 'Provide at least one field to update.'
   });
 
+export const placeQuerySchema = z.object({
+  q: z.string().trim().min(2, 'Enter at least two characters.').max(80),
+  limit: z.coerce.number().int().min(1).max(8).default(6)
+});
+
+export const planQuerySchema = z.object({
+  fromLat: z.coerce.number().min(6).max(36),
+  fromLon: z.coerce.number().min(68).max(98),
+  toLat: z.coerce.number().min(6).max(36),
+  toLon: z.coerce.number().min(68).max(98),
+  fromLabel: text(2, 160),
+  toLabel: text(2, 160),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a travel date.'),
+  travellers: z.coerce.number().int().min(1).max(12)
+});
+
+export const driveQuerySchema = z.object({
+  fromLat: z.coerce.number().min(6).max(36),
+  fromLon: z.coerce.number().min(68).max(98),
+  toLat: z.coerce.number().min(6).max(36),
+  toLon: z.coerce.number().min(68).max(98)
+});
+
 export const tripIdSchema = z.coerce.number().int().positive();
 export const publicIdSchema = z.string().regex(/^[a-f0-9]{32}$/);
 
