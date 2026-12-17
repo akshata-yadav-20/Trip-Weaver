@@ -1,0 +1,5 @@
+.env
+.env.backup
+.env.*
+node_modules
+secrets
